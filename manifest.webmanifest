@@ -1,0 +1,13 @@
+{
+  "name": "NERAEL · Jogo das Esferas",
+  "short_name": "Esferas",
+  "description": "Jogo de combinações cognitivas com o catálogo real do Nerael (níveis 1 a 30).",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#050824",
+  "theme_color": "#0c0f3d",
+  "icons": [{ "src": "img/icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

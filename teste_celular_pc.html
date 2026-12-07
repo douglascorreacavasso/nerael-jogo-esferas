@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NERAEL · teste no celular (PC)</title>
+<style>
+  body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 50% 20%, #2a1f6e, #07051a 70%); color: #f1edff; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px; }
+  h1 { margin: 0 0 6px; letter-spacing: .06em; }
+  .end { font: 700 clamp(22px, 4vw, 40px) Consolas, monospace; color: #ffd36b; background: rgba(20, 18, 64, .8); border: 1.5px solid rgba(170, 150, 255, .6); border-radius: 16px; padding: 14px 18px; margin: 10px 0; word-break: break-all; }
+  .cartao { background: rgba(20, 18, 64, .8); border: 1.5px solid rgba(170, 150, 255, .5); border-radius: 14px; padding: 12px 16px; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; } td, th { padding: 4px 8px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+  .bom { color: #7dffb0; } .medio { color: #ffd36b; } .ruim { color: #ff8aa8; }
+  small { color: #b9b2ec; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Teste no celular de verdade</h1>
+  <p>No celular, ligado no <b>mesmo Wi-Fi</b> deste PC, abra no navegador o endereço abaixo e toque em <b>Começar o teste</b>:</p>
+  <div id="ends" class="end">procurando o endereço do PC…</div>
+  <p><small>Se o celular não abrir: confira se está no mesmo Wi-Fi e se o Windows liberou o Python na rede privada (janela de firewall).
+    As medidas ficam também em <code>testes\medidas_celular</code>.</small></p>
+  <h2>Medidas recebidas</h2>
+  <div id="medidas"><small>Nenhuma ainda. Esta página atualiza sozinha.</small></div>
+</main>
+<script>
+  function cls(f) { return f >= 50 ? 'bom' : f >= 28 ? 'medio' : 'ruim'; }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function atualizar() {
+    fetch('/medidas/lista').then(function (r) { return r.json(); }).then(function (d) {
+      document.getElementById('ends').innerHTML = d.ips.length ? d.ips.map(function (ip) { return 'http://' + ip + ':' + d.porta + '/teste_celular.html'; }).join('<br>') : 'não achei o endereço do PC na rede';
+      if (!d.medidas.length) return;
+      document.getElementById('medidas').innerHTML = d.medidas.map(function (m) {
+        var linhas = Object.keys(m.telas || {}).map(function (k) { var v = m.telas[k]; return '<tr><td>' + esc(k) + '</td><td class="' + cls(v.fps) + '"><b>' + v.fps + '</b> quadros/s</td><td>' + v.longos + ' travadinhas</td></tr>'; }).join('');
+        return '<div class="cartao"><b>' + esc(m.aparelho) + '</b> · ' + esc(m.recebido) + ' · tela ' + esc(m.tela) + ' (dpr ' + esc(m.dpr) + ') · ' + (m.memoriaGB ? esc(m.memoriaGB) + ' GB · ' : '') + esc(m.nucleos || '?') + ' núcleos · modo leve: ' + (m.leve ? 'sim' : 'não') +
+          (m.tabuleiro_ms_por_quadro ? ' · tabuleiro ' + esc(m.tabuleiro_ms_por_quadro) + ' ms/quadro com ' + esc(m.bolinhas) + ' esferas' : '') +
+          '<table>' + linhas + '</table>' + (m.avisos && m.avisos.length ? '<small>Avisos: ' + esc(m.avisos.join(' | ')) + '</small>' : '') + '</div>';
+      }).join('');
+    }).catch(function () { });
+  }
+  atualizar(); setInterval(atualizar, 3000);
+</script>
+</body>
+</html>

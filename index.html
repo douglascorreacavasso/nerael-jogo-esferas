@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0f3d">
+<meta name="description" content="NERAEL — Jogo de Combinações Cognitivas: junte as cores primárias, funda, evolua e descubra o catálogo de capacidades do Nerael, do nível 1 ao 30.">
+<title>NERAEL · Jogo das Esferas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<style>
+/* tela de carregamento: só transform e opacidade (leve em qualquer aparelho); fica aqui para aparecer na hora */
+#carregando{position:fixed;inset:0;z-index:50;display:grid;place-items:center;text-align:center;color:#fff;font-family:"Segoe UI",system-ui,Roboto,Arial,sans-serif;
+  background:radial-gradient(ellipse at 50% 42%,#2a1880 0%,#0c0f3d 45%,#050824 80%)}
+.cg-caixa{width:min(86vw,440px)}
+.cg-orbita{position:relative;width:min(46vmin,190px);height:min(46vmin,190px);margin:0 auto 6px}
+.cg-anel{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(190,170,255,.45)}
+.cg-a2{inset:18%;border-style:dotted;border-color:rgba(120,180,255,.5);animation:cg-gira 9s linear infinite reverse}
+.cg-a1{animation:cg-gira 14s linear infinite}
+.cg-nucleo{position:absolute;left:50%;top:50%;width:34%;height:34%;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff 0 6%,#d9c8ff 18%,#8a5cff 45%,#2a1070 80%,#120830 100%);
+  box-shadow:0 0 18px #9a6bff,0 0 40px rgba(140,90,255,.6),inset 0 0 10px rgba(255,255,255,.5);animation:cg-pulsa 1.8s ease-in-out infinite}
+.cg-gira{position:absolute;inset:0;animation:cg-gira 2.4s linear infinite}
+.cg-g2{animation-duration:3.1s;animation-delay:-1s}.cg-g3{animation-duration:3.9s;animation-delay:-2.2s}
+.cg-b{position:absolute;left:50%;top:-1%;width:19%;height:19%;margin-left:-9.5%;border-radius:50%;border:2px solid rgba(255,255,255,.85)}
+.cg-g2 .cg-b{top:17%}.cg-g3 .cg-b{top:8%}
+.cg-v{background:radial-gradient(circle at 35% 30%,#ffd0e0,#ff2e6e 45%,#5e011f);box-shadow:0 0 14px #ff2e6e}
+.cg-z{background:radial-gradient(circle at 35% 30%,#d6f0ff,#2f8cff 45%,#001e5f);box-shadow:0 0 14px #2f8cff}
+.cg-m{background:radial-gradient(circle at 35% 30%,#fffbe0,#ffd23f 45%,#6d3b01);box-shadow:0 0 14px #ffd23f}
+@keyframes cg-gira{to{transform:rotate(360deg)}}
+@keyframes cg-pulsa{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.08)}}
+#carregando h1{font-family:Bahnschrift,"Segoe UI",sans-serif;letter-spacing:.18em;margin:6px 0 0;font-size:clamp(30px,8vw,52px);
+  background:linear-gradient(180deg,#fff,#d9c8ff 50%,#9d86ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cg-sub{letter-spacing:.32em;font-size:11px;opacity:.75;margin:4px 0 14px}
+#carregando .barra{height:8px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden;margin:0 auto 10px;border:1px solid rgba(180,160,255,.35)}
+#carregando .barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff2e6e,#b04dff,#2f8cff);transition:width .25s}
+#carga-txt{margin:0;font-size:14px;opacity:.9}#carga-modo{margin:6px 0 0;font-size:12px;opacity:.6}
+/* 06/12 (doug: "fundo estelar, com uma animaçãozinha mais bacana, efeito CSS tridimensional; mesmo padrão das outras páginas"):
+   céu de estrelas em 3 camadas que vêm devagar na direção de quem olha (perspectiva 3D), nebulosas nas cores do jogo,
+   e as 3 primárias girando em anéis inclinados em 3D em volta do núcleo. Só transform e opacidade (leve). */
+#carregando{background:radial-gradient(ellipse at 22% 30%,rgba(180,60,200,.35),transparent 45%),radial-gradient(ellipse at 80% 70%,rgba(40,120,255,.32),transparent 50%),
+  radial-gradient(ellipse at 60% 15%,rgba(255,120,170,.18),transparent 40%),radial-gradient(ellipse at 50% 50%,#170f52 0%,#0a0a33 55%,#04061c 100%);overflow:hidden;perspective:600px}
+.cg-ceu{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.cg-est{position:absolute;left:50%;top:50%;width:2px;height:2px;border-radius:50%;background:transparent;animation:cg-vem 18s linear infinite}
+.cg-e2{animation-duration:26s;animation-delay:-9s}.cg-e3{animation-duration:34s;animation-delay:-20s}
+@keyframes cg-vem{0%{transform:translateZ(-600px);opacity:0}12%{opacity:1}100%{transform:translateZ(420px);opacity:.9}}
+.cg-caixa{position:relative;z-index:2}
+.cg-orbita{transform-style:preserve-3d;transform:rotateX(64deg) rotateZ(-8deg);width:min(52vmin,230px);height:min(52vmin,230px)}
+.cg-anel{border:1.5px solid rgba(190,170,255,.5);box-shadow:0 0 14px rgba(150,120,255,.35)}
+.cg-a2{border-style:dashed}
+.cg-nucleo{transform:translate(-50%,-50%) rotateX(-64deg);animation:cg-pulsa3d 2.4s ease-in-out infinite}
+@keyframes cg-pulsa3d{0%,100%{transform:translate(-50%,-50%) rotateX(-64deg) scale(1)}50%{transform:translate(-50%,-50%) rotateX(-64deg) scale(1.08)}}
+.cg-gira{transform-style:preserve-3d}
+.cg-b{animation:cg-contra 2.4s linear infinite}.cg-g2 .cg-b{animation-duration:3.1s;animation-delay:-1s}.cg-g3 .cg-b{animation-duration:3.9s;animation-delay:-2.2s}
+@keyframes cg-contra{from{transform:rotateZ(0) rotateX(-64deg)}to{transform:rotateZ(-360deg) rotateX(-64deg)}}   /* a bolinha gira junto com o anel, mas fica sempre de frente (redonda) */
+#carregando h1{font-family:"Exo 2",Bahnschrift,"Segoe UI",sans-serif;font-weight:800;text-shadow:0 0 18px rgba(170,130,255,.55)}
+@media (prefers-reduced-motion:reduce){.cg-est{animation:none;opacity:.8}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/jogo.css">
+<link rel="stylesheet" href="css/placas.css">
+</head>
+<body class="tema-escuro">
+<div id="fundo" aria-hidden="true">
+  <div id="fundo-placa"></div>
+  <canvas id="ceu"></canvas>
+  <img class="asa esq" data-src="asa_escura_esq" alt="">
+  <img class="asa dir" data-src="asa_escura_dir" alt="">
+  <img class="nuv-escura e1" data-src="nuvem_escura_1" alt="">
+  <img class="nuv-escura e2" data-src="nuvem_escura_2" alt="">
+  <img class="claro-decor pla1" data-src="planeta_claro_1" alt="">
+  <img class="claro-decor pla2" data-src="planeta_claro_2" alt="">
+  <img class="claro-decor gal" data-src="galaxia_clara" alt="">
+  <img class="claro-decor nuv n1" data-src="nuvem_clara_1" alt="">
+  <img class="claro-decor nuv n2" data-src="nuvem_clara_2" alt="">
+  <img class="claro-decor nuv n3" data-src="nuvem_clara_3" alt="">
+</div>
+
+<div id="carregando" aria-live="polite">
+  <div class="cg-ceu" aria-hidden="true"><i class="cg-est cg-e1"></i><i class="cg-est cg-e2"></i><i class="cg-est cg-e3"></i></div>
+  <div class="cg-caixa">
+    <div class="cg-orbita" aria-hidden="true">
+      <span class="cg-anel cg-a1"></span><span class="cg-anel cg-a2"></span>
+      <span class="cg-nucleo"></span>
+      <span class="cg-gira"><i class="cg-b cg-v"></i></span>
+      <span class="cg-gira cg-g2"><i class="cg-b cg-z"></i></span>
+      <span class="cg-gira cg-g3"><i class="cg-b cg-m"></i></span>
+    </div>
+    <h1>NERAEL</h1>
+    <p class="cg-sub">JOGO DE COMBINAÇÕES COGNITIVAS</p>
+    <div class="barra"><i id="carga-barra"></i></div>
+    <p id="carga-txt">Carregando…</p>
+    <p id="carga-modo"></p>
+  </div>
+</div>
+<script>(function(){var c=['#ffffff','#cfe3ff','#e6d4ff','#ffd9ec'];document.querySelectorAll('.cg-est').forEach(function(e,k){var s=[],n=[170,120,80][k];
+for(var i=0;i<n;i++){var a=Math.random()*6.283,r=Math.pow(Math.random(),.6)*95;s.push((Math.cos(a)*r).toFixed(1)+'vmax '+(Math.sin(a)*r*.62).toFixed(1)+'vmax 0 '+(k?(Math.random()<.2?'1px':'0'):'0')+' '+c[i%4]);}
+e.style.boxShadow=s.join(',');});})();</script>
+
+<main id="palco">
+
+  <!-- 1. TELA INICIAL -->
+  <section id="t-inicio" class="tela" aria-label="Tela inicial">
+    <div class="canto"><button class="icobtn" data-ir="config" aria-label="Configurações" data-ico="engrenagem"></button></div>
+    <div class="anel-logo"></div>
+    <div class="logo"><h1 class="neon-tit">Nerael</h1><div class="sub-esp">Jogo de combinações cognitivas</div></div>
+    <div id="inicio-trio"></div>
+    <p class="lema">Explore. Combine. Descubra.</p>
+    <div class="botoes3">
+      <button class="btn vermelho" id="bt-iniciar"><span data-ico="bussola"></span>Iniciar Jornada<span class="seta">→</span></button>
+      <button class="btn azul" data-ir="como"><span data-ico="livro"></span>Como Jogar<span class="seta">→</span></button>
+      <button class="btn laranja" data-ir="catalogo"><span data-ico="cubo"></span>Explorar Catálogo<span class="seta">→</span></button>
+    </div>
+    <div class="chips3">
+      <span class="chip"><span data-ico="cubo" style="color:#b35cff"></span><span id="chip-conceitos">Centenas de conceitos</span></span>
+      <span class="chip"><span data-ico="infinito" style="color:#36a8ff"></span>Combinações infinitas</span>
+      <span class="chip"><span data-ico="rede" style="color:#b35cff"></span>Aprendizado por exploração</span>
+    </div>
+    <div class="versao">v1.0 — Jogo das Esferas · catálogo real do Nerael (N01–N30)</div>
+  </section>
+
+  <!-- 2. COMO JOGAR -->
+  <section id="t-como" class="tela" aria-label="Como jogar">
+    <h1 class="neon-tit">Como jogar</h1>
+    <div class="sub-esp">Descubra, combine e evolua</div>
+    <div class="passos">
+      <div class="passo" style="--c:#ff2e6e"><div class="num">01</div><h3>Escolha esferas</h3><p>Toque nas esferas no mapa ou no catálogo para selecionar.</p><div class="ilus" id="ilus1"></div></div>
+      <div class="passo" style="--c:#2f8cff"><div class="num">02</div><h3>Monte a fila</h3><p>Organize os itens selecionados na ordem desejada. A ordem muda o resultado do Evoluir.</p><div class="ilus" id="ilus2"></div></div>
+      <div class="passo" style="--c:#b04dff"><div class="num">03</div><h3>Fundir</h3><p>Junta cores da faixa 1 (mesmo nível) para descobrir novas cores do catálogo.</p><div class="ilus" id="ilus3"></div></div>
+      <div class="passo" style="--c:#ffab1f"><div class="num">04</div><h3>Evoluir</h3><p>Disponível depois do desbloqueio: leva para a faixa seguinte. Pode misturar faixas.</p><div class="ilus" id="ilus4"></div></div>
+    </div>
+    <div class="notas">
+      <div class="nota" style="--c:#ff2e6e"><span class="ico" data-ico="atomo"></span><span><b>FUNDIR</b> é para cores e elementos atômicos (faixa 1). Com qualquer item da faixa 2 ou acima na fila, só o Evoluir fica ligado.</span></div>
+      <div class="nota" style="--c:#ffab1f"><span class="ico" data-ico="seta-cima"></span><span><b>EVOLUIR</b> fica disponível depois do desbloqueio e avança para o próximo nível estrutural (até o 30).</span></div>
+      <div class="nota" style="--c:#36a8ff"><span class="ico" data-ico="disquete"></span><span>Suas novas descobertas são salvas automaticamente. Continue explorando!</span></div>
+    </div>
+    <div class="rodape">
+      <button class="btn roxo" data-voltar><span data-ico="livro"></span>Entendi<span class="seta">→</span></button>
+      <button class="btn azul" id="bt-comecar"><span data-ico="foguete"></span>Começar<span class="seta">→</span></button>
+    </div>
+  </section>
+
+  <!-- 3. BANCADA (mini tutorial: só as 3 primárias) -->
+  <section id="t-bancada" class="tela" aria-label="Bancada de combinação">
+    <div class="rotulo-tela"><span data-ico="brilho"></span>Bancada de Combinação</div>
+    <div class="canto" style="top:2rem;right:22rem"><button class="icobtn" data-ir="como" aria-label="Como jogar">?</button><button class="icobtn" data-ir="config" aria-label="Configurações" data-ico="engrenagem"></button></div>
+    <div id="bancada-orbita"></div>
+    <div id="bancada-mapa" aria-hidden="true"></div>
+    <div class="dica"><h4><span data-ico="lampada"></span>Dica</h4><span id="bancada-dica">Toque nas esferas primárias para colocar cópias na fila de combinação e, em seguida, toque em Fundir.</span></div>
+    <div class="painel-fila vidro">
+      <div class="cab"><span data-ico="infinito" style="color:#6fc3ff"></span>Fila de combinação</div>
+      <div class="linha"><div class="slots" id="fila-bancada"></div><button class="btn roxo" id="bt-fundir-b"><span data-ico="atomo"></span>Fundir<span class="seta">›</span></button></div>
+    </div>
+    <div class="salvo"><span data-ico="nuvem"></span>Descobertas são salvas automaticamente</div>
+  </section>
+
+  <!-- 4. DESBLOQUEADO (aparece uma única vez) -->
+  <section id="t-desbloqueio" class="tela" aria-label="Desbloqueado">
+    <span class="cubo" data-ico="cubo"></span>
+    <h1 class="neon-tit">Desbloqueado</h1>
+    <div class="duo" id="duo"></div>
+    <p class="bp"><span class="b">BRANCO</span><span class="e">e</span><span class="p">PRETO</span></p>
+    <p class="msg">Você dominou as combinações iniciais<br>e liberou novos elementos fundamentais.</p>
+    <div class="rodape">
+      <button class="btn vermelho" id="bt-ir-bancada"><span data-ico="chave"></span>Ir para a bancada<span class="seta">→</span></button>
+      <button class="btn laranja" id="bt-ver-cat-bp"><span data-ico="livro"></span>Ver no catálogo<span class="seta">→</span></button>
+    </div>
+  </section>
+
+  <!-- 5. TABULEIRO CELESTIAL -->
+  <section id="t-tabuleiro" class="tela" aria-label="Tabuleiro celestial de combinações">
+    <div class="topo-esq">
+      <button class="btn-cat vidro" data-ir="catalogo"><span data-ico="cubo"></span>Catálogo</button>
+      <button class="icobtn" id="bt-dica" aria-label="Dica" data-ico="lampada"></button>
+      <button class="icobtn" data-ir="como" aria-label="Como jogar">?</button>
+      <button class="icobtn" data-ir="config" aria-label="Configurações" data-ico="engrenagem"></button>
+    </div>
+    <div class="barra-nivel vidro"><span class="at" data-ico="atomo"></span><span class="nv">Nível<b class="j-nivel">1</b></span><span class="trilho"><i class="j-trilho"></i></span><span class="xp j-xp">0 / 100</span></div>
+    <div id="area-tab">
+      <canvas id="tab-canvas" aria-label="Mapa das esferas descobertas"></canvas>
+      <span class="arco" style="left:-1rem"></span><span class="arco" style="right:-1rem"></span>
+      <button class="tb mais" id="z-mais" aria-label="Aproximar">+</button>
+      <button class="tb menos" id="z-menos" aria-label="Afastar">−</button>
+      <button class="tb gesq" id="g-esq" aria-label="Girar para a esquerda">«</button>
+      <button class="tb gdir" id="g-dir" aria-label="Girar para a direita">»</button>
+    </div>
+    <div class="mini-painel vidro">
+      <div class="tt">Visão Superior</div>
+      <canvas id="tab-mini"></canvas>
+      <div class="bts"><button id="m-mais" aria-label="Aproximar">+</button><button id="m-menos" aria-label="Afastar">−</button><button id="m-centro" aria-label="Centralizar" data-ico="bussola"></button></div>
+    </div>
+    <div class="detalhes vidro" id="detalhes"></div>
+    <div class="dica-flut vidro" id="dica-flut" hidden></div>
+    <div class="barra-fila vidro">
+      <div class="tit"><span data-ico="venn"></span>Fila de Combinação</div>
+      <div class="slots" id="fila-tab"></div>
+      <div class="esp"></div>
+      <button class="btn azul-cheio" id="bt-fundir"><span data-ico="venn"></span>Fundir<span class="seta">→</span></button>
+      <button class="btn ouro" id="bt-evoluir"><span data-ico="seta-cima"></span>Evoluir<span class="seta">→</span></button>
+    </div>
+  </section>
+
+  <!-- 6. CATÁLOGO -->
+  <section id="t-catalogo" class="tela" aria-label="Catálogo">
+    <div class="cab-cat"><h1 class="neon-tit">Catálogo</h1><div class="sub-esp">Explore os nós descobertos</div></div>
+    <div class="logo-mini"><b class="neon-tit">Nerael</b><small>JOGO DE COMBINAÇÕES COGNITIVAS</small></div>
+    <div class="canto" style="top:1.4rem;right:23rem"><button class="icobtn" data-voltar aria-label="Voltar">←</button></div>
+    <label class="busca vidro"><span data-ico="lupa"></span><input id="cat-busca" type="search" placeholder="Busque por nome ou código do nó…" maxlength="60" autocomplete="off"><span class="ex">Ex.: "roxo" ou "N03"</span></label>
+    <div class="filtros" id="cat-filtros"></div>
+    <div class="grade" id="cat-grade"></div>
+    <div class="det-no vidro" id="cat-det"></div>
+    <div class="barra-ordem vidro">
+      <div class="tit"><span data-ico="camadas"></span><span><b>Ordem de combinação</b><small>Toque nos nós para montar a ordem</small></span></div>
+      <div class="slots" id="fila-cat"></div>
+      <div class="esp"></div>
+      <button class="btn azul" id="bt-cat-add"><span>＋</span>Adicionar à fila</button>
+      <button class="btn apagado" id="bt-cat-combinar"><span data-ico="rede"></span><span>Combinar Nós<br><small style="font-weight:400;font-size:.65em">Mínimo de 2 nós na fila</small></span></button>
+    </div>
+  </section>
+
+  <!-- 7. RESULTADO DA COMBINAÇÃO -->
+  <section id="t-resultado" class="tela" aria-label="Resultado da combinação">
+    <div class="marca"><b class="neon-tit">Nerael</b><small>JOGO DE COMBINAÇÕES COGNITIVAS</small></div>
+    <div class="barra-nivel vidro"><span class="nv">Nível<b class="j-nivel">1</b></span><span class="trilho"><i class="j-trilho"></i></span><span class="xp j-xp">0 / 100</span></div>
+    <h1 class="neon-tit">Resultado da combinação</h1>
+    <div class="res-esf" id="res-esf"></div>
+    <div class="selo" id="res-selo">✦ CANÔNICO</div>
+    <div class="res-xp" id="res-xp"></div>
+    <div class="res-info">
+      <div class="k">Elemento resultante</div>
+      <div class="nome-res" id="res-nome"></div>
+      <div class="res-lin"><span id="res-simb"></span><span class="num" id="res-niv"></span><span><b id="res-niv-nome"></b><small>Classe cognitiva</small></span></div>
+      <div class="res-lin"><span data-ico="rede"></span><span class="num" id="res-cx"></span><span><b>Pulsos na composição</b><small>Nível de complexidade</small></span></div>
+      <div class="res-desc" id="res-desc"></div>
+    </div>
+    <div class="res-paineis">
+      <div class="vidro"><h5>COMPONENTES UTILIZADOS</h5><div class="comps" id="res-comps"></div></div>
+      <div class="vidro"><h5>COMO FOI FORMADA</h5><div class="comps" id="res-como"></div></div>
+    </div>
+    <div class="rodape">
+      <button class="btn vermelho" id="bt-nova"><span data-ico="ciclo"></span>Fazer nova combinação<span class="seta">→</span></button>
+      <button class="btn laranja" id="bt-res-cat"><span data-ico="cubo"></span>Explorar catálogo<span class="seta">→</span></button>
+    </div>
+    <div class="particulas" id="res-part"></div>
+  </section>
+
+  <!-- 8. CONFIGURAÇÕES -->
+  <section id="t-config" class="tela" aria-label="Configurações">
+    <h1 class="neon-tit">Configurações</h1>
+    <div class="sub-esp">Personalize sua experiência</div>
+    <div class="cfg-grade">
+      <div class="cfg" style="--c:#b35cff">
+        <h3><span data-ico="venn"></span>TEMA DO JOGO</h3><div class="d">Escolha o modo de aparência que mais combina com você.</div>
+        <div style="display:flex;gap:1.4rem;align-items:center;flex-wrap:wrap">
+          <div class="seg" style="flex:1;min-width:18rem" data-cfg="tema"><button data-v="escuro">☾ Escuro</button><button data-v="claro">☀ Claro</button></div>
+          <div class="miniatura esc">NERAEL</div><div class="miniatura cla">NERAEL</div>
+        </div>
+      </div>
+      <div class="cfg" style="--c:#2f8cff">
+        <h3><span data-ico="onda"></span>ÁUDIO</h3><div class="d">Ajuste os sons e a música do jogo.</div>
+        <div class="lin-cfg"><span class="nm">🔊 Efeitos Sonoros</span><input type="range" min="0" max="100" data-cfg="volSons"><span class="pc" data-pc="volSons"></span><button class="tg" data-tg="sons" aria-label="Efeitos sonoros"></button></div>
+        <div class="lin-cfg"><span class="nm">♫ Música de Fundo</span><input type="range" min="0" max="100" data-cfg="volMusica"><span class="pc" data-pc="volMusica"></span><button class="tg" data-tg="musica" aria-label="Música de fundo"></button></div>
+      </div>
+      <div class="cfg" style="--c:#ffab1f">
+        <h3><span data-ico="atomo"></span>ANIMAÇÕES</h3><div class="d">Controle a intensidade dos efeitos visuais (menos efeitos = mais leve no celular).</div>
+        <div class="seg" data-cfg="anim"><button data-v="suave">✧ Suave</button><button data-v="normal">✦ Normal</button><button data-v="intensa">✨ Intensa</button></div>
+        <div class="lin-cfg" style="margin-top:.7rem"><span class="nm">📱 Modo leve</span><div class="seg" data-cfg="leve" style="flex:1"><button data-v="auto">Auto</button><button data-v="sim">Ligado</button><button data-v="nao">Desligado</button></div></div>
+        <div class="lin-cfg" style="margin-top:.7rem"><span class="nm">🔀 A ordem da fila escolhe entre cores de receita igual</span><div class="seg" data-cfg="ordemCopias" style="flex:1"><button data-v="sim">Ligado</button><button data-v="nao">Desligado</button></div></div>
+        <small id="leve-info" class="txt" style="color:var(--texto2)">Para celulares fracos: sem desfoque, menos brilho, imagens menores.</small>
+      </div>
+      <div class="cfg" style="--c:#b04dff">
+        <h3><span>Aa</span>ACESSIBILIDADE</h3><div class="d">Ajuste o tamanho do texto e o peso do jogo.</div>
+        <div class="lin-cfg"><span class="nm">Aa Tamanho do Texto</span><input type="range" min="80" max="140" step="5" data-cfg="texto"><span class="pc" data-pc="texto"></span></div>
+        <div class="lin-cfg"><span class="nm">🍃 Efeitos Suaves</span><small>Reduz animações e brilho para maior conforto visual.</small><button class="tg" data-tg="suaves" aria-label="Efeitos suaves"></button></div>
+      </div>
+      <div class="cfg" style="--c:#2fe38c">
+        <h3><span data-ico="ciclo"></span>SALVAMENTO</h3><div class="d">Suas descobertas são salvas automaticamente.</div>
+        <div class="ok-box"><span data-ico="ok"></span><span><b>Salvamento Automático</b><small id="salvo-info">Ativo e funcionando normalmente.</small></span></div>
+      </div>
+      <div class="cfg" style="--c:#36a8ff">
+        <h3><span data-ico="cubo"></span>DADOS E CATÁLOGO</h3><div class="d">Gerencie seus arquivos e exporte suas descobertas.</div>
+        <div class="lin-cfg"><span class="nm">📁 Descobertas</span><button class="bt-mini" id="bt-exportar">Exportar</button><button class="bt-mini" id="bt-importar">Importar</button><input type="file" id="arq-importar" accept="application/json,.json" hidden></div>
+        <div class="lin-cfg"><span class="nm">🧠 Aprendizado</span><small id="ap-info">Só do jogo, não vai para o cérebro.</small><button class="bt-mini" id="bt-exp-ap">Exportar</button></div>
+        <div class="lin-cfg"><span class="nm">📖 Catálogo Pessoal</span><small>Seus mapas, combinações e anotações.</small><button class="bt-mini" data-ir="catalogo">Abrir Catálogo</button></div>
+        <div class="lin-cfg"><span class="nm">↺ Recomeçar</span><small>Apaga o progresso deste aparelho.</small><button class="bt-mini perigo" id="bt-zerar">Recomeçar</button></div>
+      </div>
+    </div>
+    <div class="rodape">
+      <button class="btn vermelho" data-voltar><span>←</span>Voltar</button>
+      <button class="btn azul" id="bt-aplicar"><span>✓</span>Aplicar Configurações</button>
+    </div>
+  </section>
+
+  <!-- 01/12: TELAS NOVAS (js/telas_extra.js) -->
+  <section id="t-arvore" class="tela extra" aria-label="Árvore da receita">
+    <div class="ex-fundo" aria-hidden="true"></div>
+    <div class="ex-cab"><button class="icobtn" data-voltar-extra aria-label="Voltar">←</button><h1 class="neon-tit">Árvore da receita</h1>
+      <div class="ex-tit"><b></b><small></small></div><button class="icobtn" data-extra="historico" aria-label="Histórico">🕘</button></div>
+    <div class="ex-painel vidro"><div class="arv-area"></div><p class="arv-dica"></p></div>
+  </section>
+  <section id="t-historico" class="tela extra" aria-label="Histórico de descobertas">
+    <div class="ex-fundo" aria-hidden="true"></div>
+    <div class="ex-cab"><button class="icobtn" data-voltar-extra aria-label="Voltar">←</button><h1 class="neon-tit">Histórico</h1>
+      <div class="hist-num"></div><button class="icobtn" data-extra="queda" aria-label="Modo Queda">⬇</button></div>
+    <div class="ex-painel vidro"><div class="hist-linha"></div><div class="hist-trilho"></div><p class="arv-dica">Da primeira descoberta (à esquerda) à mais recente. Toque numa esfera para ver a árvore da receita dela.</p></div>
+  </section>
+  <section id="t-queda" class="tela extra" aria-label="Modo Queda">
+    <div class="ex-fundo" aria-hidden="true"></div>
+    <div class="ex-cab"><button class="icobtn" data-voltar-extra aria-label="Voltar">←</button><h1 class="neon-tit">Modo Queda</h1>
+      <div class="q-placar vidro"><span>Pontos <b class="q-pts">0</b></span><span>Recorde <b class="q-rec">0</b></span></div></div>
+    <div class="q-lado vidro"><div class="tt">Próxima</div><div class="q-prox"></div>
+      <p>Toque ou clique no pote para soltar a esfera. Duas <b>iguais</b> que se tocam se juntam e <b>evoluem</b> para a faixa seguinte (mesma regra do Evoluir).</p>
+      <p class="pq">Modo à parte: não mexe nas suas descobertas nem no seu XP.</p><button class="btn ouro q-de-novo">↻ Recomeçar</button></div>
+    <div class="q-pote"><canvas id="queda-canvas" aria-label="Pote do Modo Queda"></canvas>
+      <div class="q-fim vidro" hidden><h2>Fim de jogo</h2><b></b><small></small><button class="btn azul-cheio">Jogar de novo</button></div></div>
+  </section>
+
+</main>
+<div id="vire" role="dialog" aria-label="Vire o celular">
+  <div>
+    <svg class="cel-gira" viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="52" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="51" r="2.5" fill="currentColor"/></svg>
+    <h2>Vire o celular</h2>
+    <p>O Jogo das Esferas é jogado com o celular deitado (na horizontal).</p>
+    <button id="bt-girar">Tela cheia na horizontal</button>
+  </div>
+</div>
+<div id="avisos" aria-live="polite"></div>
+
+<script src="js/algebra.js"></script>
+<script src="js/simbolos.js"></script>
+<script src="js/modelo_esferas.js"></script>
+<script src="js/esfera.js"></script>
+<script src="js/esfera3d.js"></script>
+<script src="js/sons.js"></script>
+<script src="js/aprendizado.js"></script>
+<script src="js/tabuleiro.js"></script>
+<script src="dados/estrelas_placas.js"></script>
+<script src="js/placas.js"></script>
+<script src="js/telas_extra.js"></script>
+<script src="js/jogo.js"></script>
+<script src="js/teste_celular.js"></script>
+</body>
+</html>

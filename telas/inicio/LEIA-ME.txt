@@ -1,0 +1,18 @@
+SITE GERADO PELO CIS - Clone Imagem Site
+==========================================
+
+Como abrir
+- Dê dois cliques em index.html (funciona sem internet; só a fonte Exo 2 vem do Google e, sem internet, usa a do sistema).
+- Para publicar: suba a pasta inteira (index.html + assets) para qualquer hospedagem de site estático.
+
+O que dá para mudar
+- O que cada botão faz: no index.html, procure "O QUE CADA CLIQUE FAZ" e escreva a ação (ex.: abrir outra página).
+- Cores, tamanhos de texto, raios e espaços medidos da imagem estão como variáveis CSS no começo (--cor-..., --texto-..., --raio-..., --espaco-...).
+- Celular: a página se reorganiza sozinha em telas estreitas (regiões empilhadas). Para ver no computador: index.html?celular=1
+- Para comparar com a imagem (animações paradas): index.html?parado=1
+
+Arquivos
+- index.html ........ a página
+- assets/ ........... imagens, camadas de luz das esferas e o motor 3D (esfera3d.js)
+
+Gerado em 30/11/2026 22:41.

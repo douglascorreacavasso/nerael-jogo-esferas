@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+node_modules/
+testes/prints/
+testes/resultado_*.json
+.DS_Store
+Thumbs.db
+testes/medidas_celular/
