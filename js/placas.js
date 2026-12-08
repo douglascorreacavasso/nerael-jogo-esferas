@@ -325,7 +325,7 @@
     mover(document.getElementById('cat-grade'), c, [44, 246, 1116, 816], 'pl-grade');
     mover(document.getElementById('cat-det'), c, [1146, 180, 1638, 804], 'pl-det');
     mover(document.getElementById('fila-cat'), c, [410, 826, 910, 916], 'pl-fila');
-    $('.pl-combinar', c).classList.toggle('off', J.filaCat().length < 2);
+    $('.pl-combinar', c).classList.toggle('off', J.filaCat().length < 2 || (!J.estado().desbloqueado && new Set(J.filaCat()).size < 2));
   };
 
   /* ---------- configurações ---------- */

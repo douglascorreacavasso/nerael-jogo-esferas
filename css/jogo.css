@@ -751,3 +751,9 @@ body.tema-claro .cartao { background: linear-gradient(170deg, color-mix(in srgb,
   filter: blur(.5rem); opacity: .55; }
 body.tema-claro .cartao .esf-lugar::before { opacity: .85; }
 .cartao .esf-lugar > * { position: relative; z-index: 1; }
+
+/* Catálogo: a cor e o identificador ficam em duas linhas visíveis, inclusive quando o nome é longo. */
+.cartao[data-item-id] .cl:has(.cat-hex){line-height:1.05;bottom:.45rem;font-size:calc(.73rem * var(--tx));}
+.cartao .cat-hex,.cartao .cat-codigo{display:block;overflow:hidden;text-overflow:ellipsis;}
+.cartao .cat-codigo{font-family:monospace;color:var(--texto2);}
+body.retrato .cartao[data-item-id] .cl:has(.cat-hex){font-size:calc(1rem * var(--tx));}

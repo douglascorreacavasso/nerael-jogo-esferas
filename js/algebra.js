@@ -106,10 +106,10 @@
     this.niveis = {};
     var semPais = [], self = this;
     (cat.atomos || []).forEach(function (a) {
-      if (!a || typeof a.id !== 'string') return;
+      if (!a || typeof a.id !== 'string' || Object.prototype.hasOwnProperty.call(self.atomos, a.id)) return;
       self.atomos[a.id] = a;
       if (a.pais && a.pais.length) {
-        var k = a.pais.slice().sort().join('+');
+        var k = Array.from(new Set(a.pais)).sort().join('+');
         (self.porPais[k] = self.porPais[k] || []).push(a);
       } else semPais.push(a.id);
     });
@@ -188,12 +188,12 @@
 
   /* pode fundir? (todos nível 1, pelo menos 2) */
   Motor.prototype.podeFundir = function (itens) {
-    if (!itens || itens.length < 2 || itens.length > MAX_FILA) return false;
+    if (!Array.isArray(itens) || itens.length < 2 || itens.length > MAX_FILA) return false;
     for (var i = 0; i < itens.length; i++) if (!itens[i] || itens[i].nivel !== 1) return false;
     return true;
   };
   Motor.prototype.podeEvoluir = function (itens) {
-    if (!itens || itens.length < 2 || itens.length > MAX_FILA) return false;
+    if (!Array.isArray(itens) || itens.length < 2 || itens.length > MAX_FILA) return false;
     var mx = 0;
     for (var i = 0; i < itens.length; i++) {
       if (!itens[i] || !(itens[i].nivel >= 1)) return false;
@@ -288,7 +288,7 @@
     return {
       canonico: false, assinatura: assinatura,
       item: {
-        id: 'NOVO-N01-' + h.slice(0, 6), nivel: 1, nome: nomeCor(hex, itens), hex: hex, tela: corTela(hex), tipo: 'novo',
+        id: 'NOVO-N01-' + h + '-' + fnv('cor:' + assinatura).toString(16).padStart(8, '0').toUpperCase(), nivel: 1, nome: nomeCor(hex, itens) + ' · ' + hex + ' · ' + h, hex: hex, tela: corTela(hex), tipo: 'novo',
         nucleo: nucleos.slice(0, 3).join(' + ').toUpperCase(), desc: 'Cor que o catálogo ainda não tem: ' +
           unicos.map(function (k) { return (self.atomos[k] || {}).nome || k; }).join(' + ') + ', na proporção ' +
           unicos.map(function (k) { return c[k]; }).join(':') + '.',
@@ -364,9 +364,9 @@
       base.copias = c.copias || 1; base.orig = c.orig || c.nome;
       return { item: base, canonico: true, assinatura: assinatura };
     }
-    base.id = 'NOVO-' + this.codNivel(nivel) + '-' + hs.slice(0, 6);
+    base.id = 'NOVO-' + this.codNivel(nivel) + '-' + hs + '-' + fnv('evolucao:' + assinatura).toString(16).padStart(8, '0').toUpperCase();
     base.tipo = 'novo';
-    base.nome = this.nomeNivel(nivel) + ' ' + (nucleos[0] ? 'de ' + cap(nucleos[0]) : '') + (nucleos[1] ? ' e ' + cap(nucleos[1]) : '') + ' ·' + hs.slice(0, 3);
+    base.nome = this.nomeNivel(nivel) + ' ' + (nucleos[0] ? 'de ' + cap(nucleos[0]) : '') + (nucleos[1] ? ' e ' + cap(nucleos[1]) : '') + ' ·' + hs;
     base.desc = 'Criação nova: não existe no catálogo do Nerael. ' + this.nomeNivel(nivel) + ' formada por ' +
       itens.length + ' peças em ordem (' + itens.map(function (x) { return x.nome; }).join(' → ') + ').';
     return { item: base, canonico: false, assinatura: assinatura };

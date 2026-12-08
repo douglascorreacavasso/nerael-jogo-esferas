@@ -91,6 +91,7 @@
     if (e.config.texto < 80 || e.config.texto > 140) e.config.texto = 100;
     var es = obj.est || {};
     Object.keys(e.est).forEach(function (k) { e.est[k] = Math.max(0, Math.floor(+es[k]) || 0); });
+    e.ordem = Array.isArray(obj.ordem) ? Array.from(new Set(obj.ordem.filter(function (id) { return Object.prototype.hasOwnProperty.call(e.descobertos, id); }))) : [];
     e.fila = Array.isArray(obj.fila) ? obj.fila.filter(function (id) { return e.descobertos[id]; }).slice(0, A.MAX_FILA) : [];
     return e;
   }
@@ -115,8 +116,9 @@
     if (estado.desbloqueado) ['BRC-00', 'PRT-00'].forEach(function (id) { if (!estado.descobertos[id]) addItem(motor.itemAtomo(id)); });
   }
   function addItem(it) { it.quando = Date.now(); estado.descobertos[it.id] = limparItem(it) || it; }
-  function item(id) { return estado.descobertos[id] || null; }
+  function item(id) { return Object.prototype.hasOwnProperty.call(estado.descobertos, id) ? estado.descobertos[id] : null; }
   function lista() { return Object.keys(estado.descobertos).map(function (k) { return estado.descobertos[k]; }); }
+  function nomeCatalogo(it) { return it.tipo === 'novo' && it.nivel === 1 && it.nome.indexOf(' · #') < 0 ? it.nome + ' · ' + it.hex + ' · ' + it.id.slice(9) : it.nome; }
 
   /* ---------------- escala / layout ---------------- */
   function escala() {
@@ -393,6 +395,8 @@
       AP.episodio(acao, its, null, 0.05, r.erro);
       return r;
     }
+    var anteriorReceita = item(estado.receitas[r.assinatura]);
+    if (!r.canonico && anteriorReceita && anteriorReceita.tipo === 'novo' && anteriorReceita.nivel === r.item.nivel) r.item = anteriorReceita;
     var it = r.item, jaTinha = !!item(it.id), receitaNova = !estado.receitas[r.assinatura], primeiroNivel = !lista().some(function (x) { return x.nivel === it.nivel; });
     var repetida = !receitaNova;
     estado.sequencia = repetida ? 0 : (!jaTinha || receitaNova ? estado.sequencia + 1 : 0);
@@ -616,7 +620,7 @@
       if (!passaFiltro(it, filtroCat)) return false;
       if (faixaCat && it.nivel !== faixaCat) return false;
       if (q) {
-        var h = (it.nome + ' ' + it.id + ' ' + motor.codNivel(it.nivel) + ' ' + String(it.nivel).padStart(2, '0') + ' ' + motor.nomeNivel(it.nivel) + ' ' + (it.nucleo || '')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+        var h = (nomeCatalogo(it) + ' ' + it.hex + ' ' + it.id + ' ' + motor.codNivel(it.nivel) + ' ' + String(it.nivel).padStart(2, '0') + ' ' + motor.nomeNivel(it.nivel) + ' ' + (it.nucleo || '')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
         if (h.indexOf(q) < 0) return false;
       }
       return true;
@@ -639,11 +643,11 @@
   }
   function cartao(it) {
     var c = document.createElement('button'); c.className = 'cartao' + (selCat === it.id ? ' sel' : ''); c.style.setProperty('--c', it.tela);
-    c.setAttribute('aria-label', it.nome);
-    c.innerHTML = '<div class="esf-lugar"></div><span class="num">' + String(it.nivel).padStart(2, '0') + '</span><span class="nm">' + esc(it.nome) + '</span><span class="cl">' + esc(motor.nomeNivel(it.nivel)) + '</span><span class="pt"></span>' + (it.tipo === 'novo' ? '<span class="novo">NOVO</span>' : '');
+    c.setAttribute('aria-label', nomeCatalogo(it)); c.dataset.itemId = it.id; c.title = nomeCatalogo(it) + ' | ' + it.id + ' | ' + it.hex;
+    c.innerHTML = '<div class="esf-lugar"></div><span class="num">' + String(it.nivel).padStart(2, '0') + '</span><span class="nm">' + esc(nomeCatalogo(it)) + '</span><span class="cl">' + (it.nivel === 1 ? '<span class="cat-hex">' + esc(it.hex) + '</span><span class="cat-codigo">' + esc(it.id.slice(-8)) + '</span>' : esc(motor.nomeNivel(it.nivel))) + '</span><span class="pt"></span>' + (it.tipo === 'novo' ? '<span class="novo">NOVO</span>' : '');
     esferaEm(c.firstChild, it, retrato ? 5 : 3.4, { v4: true, parada: true, orbitas: 1, semPulso: true });
     c.addEventListener('click', function () {
-      if (selCat === it.id) { porNaFilaCat(it.id); return; }
+      if (selCat === it.id) return; // selecionar não adiciona cópias acidentalmente; use Adicionar à fila
       selCat = it.id; S.tocar('tocar', Math.round(motor.angulo(it) / 30));
       $$('#cat-grade .cartao.sel').forEach(function (x) { x.classList.remove('sel'); }); c.classList.add('sel');
       renderDetCat();
@@ -652,13 +656,13 @@
   }
   function renderDetCat() {
     var d = $('#cat-det'), it = item(selCat);
-    if (!it) { d.innerHTML = '<h2>' + ico('no') + 'Detalhes do nó</h2><p class="txt">Toque num nó para ver os detalhes. Toque de novo para pôr na ordem de combinação.</p>'; return; }
+    if (!it) { d.innerHTML = '<h2>' + ico('no') + 'Detalhes do nó</h2><p class="txt">Toque num nó para ver os detalhes. Use Adicionar à fila para escolher a quantidade.</p>'; return; }
     var rel = {};
     (it.comps || []).forEach(function (c) { if (item(c)) rel[c] = 1; });
     lista().forEach(function (x) { if ((x.comps || []).indexOf(it.id) >= 0) rel[x.id] = 1; });
     d.style.setProperty('--c', it.tela);
     d.innerHTML = '<h2>' + ico('no') + 'Detalhes do nó</h2>' +
-      '<div class="topo"><div class="esf-lugar" id="catd-esf"></div><div><div class="codg">' + String(it.nivel).padStart(2, '0') + '</div><div class="nmg">' + esc(it.nome) + '</div><span class="clsb">' + window.Simbolos.svg(it.nivel).replace('class="simb"', 'class="simb" style="width:1.6em;height:1.6em;margin-right:.4em"') + esc(motor.nomeNivel(it.nivel)) + '</span></div></div>' +
+      '<div class="topo"><div class="esf-lugar" id="catd-esf"></div><div><div class="codg">' + String(it.nivel).padStart(2, '0') + '</div><div class="nmg">' + esc(nomeCatalogo(it)) + '</div><span class="clsb">' + window.Simbolos.svg(it.nivel).replace('class="simb"', 'class="simb" style="width:1.6em;height:1.6em;margin-right:.4em"') + esc(motor.nomeNivel(it.nivel)) + '</span></div></div>' +
       '<dl class="kv"><dt>Código / Valor:</dt><dd>' + esc(it.id) + ' · ' + motor.codNivel(it.nivel) + '</dd><dt>Composição:</dt><dd>' + esc(composicao(it)) + '</dd>' +
       '<dt>Descrição:</dt><dd>' + esc(it.desc || it.nucleo || '—') + (it.copias > 1 ? ' (' + it.copias.toLocaleString('pt-BR') + ' cópias no catálogo)' : '') + '</dd>' +
       '<dt>Cor:</dt><dd><span class="cor"><i style="background:' + it.tela + '"></i>' + esc(it.hex) + '<u style="background:linear-gradient(90deg,' + it.tela + ',transparent)"></u></span></dd>' +
@@ -678,6 +682,7 @@
     if (!Object.keys(rel).length) r.innerHTML = '<small class="txt">Nenhum ainda.</small>';
   }
   function porNaFilaCat(id) {
+    if (!item(id)) return;
     if (filaCat.length >= 5) { aviso('A ordem de combinação tem 5 lugares.', 'ruim'); S.tocar('erro'); return; }
     filaCat.push(id); S.tocar('por'); renderFilaCat();
   }
@@ -691,7 +696,7 @@
       a.appendChild(b);
     }
     var bc = $('#bt-cat-combinar');
-    bc.className = 'btn ' + (filaCat.length >= 2 ? 'roxo' : 'apagado');
+    var valida = filaCat.length >= 2 && (estado.desbloqueado || new Set(filaCat).size >= 2); bc.className = 'btn ' + (valida ? 'roxo' : 'apagado'); bc.setAttribute('aria-disabled', String(!valida));
     if (window.Placas) Placas.atualizar();
   }
 
@@ -802,6 +807,7 @@
     $('#cat-busca').addEventListener('input', function () { limiteGrade = 60; renderGrade(); });
     $('#bt-cat-add').addEventListener('click', function () { if (selCat && item(selCat)) porNaFilaCat(selCat); else aviso('Escolha um nó primeiro.'); });
     $('#bt-cat-combinar').addEventListener('click', function () {
+      if (!estado.desbloqueado && filaCat.length >= 2 && new Set(filaCat).size === 1) { aviso('Escolha pelo menos dois nós diferentes. Repetições só valem em misturas com outros nós.', 'ruim'); S.tocar('erro'); return; }
       if (filaCat.length < 2) { aviso('Mínimo de 2 nós na fila.', 'ruim'); S.tocar('erro'); return; }
       var ids = filaCat.slice(); filaCat = [];
       if (!estado.desbloqueado) { estado.fila = ids.filter(function (id) { return item(id) && item(id).nivel === 1; }).slice(0, 7); mostrar('bancada'); }
@@ -820,7 +826,7 @@
   }
 
   /* ---------------- carregamento (barra; leve para celular fraco) ---------------- */
-  function progresso(p, t) { $('#carga-barra').style.width = Math.round(p * 100) + '%'; if (t) $('#carga-txt').textContent = t; }
+  function progresso(p, t) { var barra = $('#carga-barra'); if (!barra) return; var anterior = Number(barra.parentElement.getAttribute('aria-valuenow')) || 0; var valor = Math.max(anterior, Math.min(100, Math.round(p * 100))); barra.style.width = valor + '%'; barra.parentElement.setAttribute('aria-valuenow', valor); if (t) $('#carga-txt').textContent = t; }
   function carregarCatalogo() {
     return new Promise(function (ok, falha) {
       if (window.CATALOGO_NERAEL) return ok(window.CATALOGO_NERAEL);
@@ -869,7 +875,7 @@
         mostrar('inicio', true);
       }, Math.max(0, 700 - (Date.now() - tCarga))); });   // a esfera gira pelo menos um instante
     }).catch(function (e) {
-      progresso(1, 'Não consegui carregar o catálogo (' + e.message + '). Abra pelo INICIAR_PC.bat ou por um servidor.');
+      progresso((Number($('#carga-barra').parentElement.getAttribute('aria-valuenow')) || 0) / 100, 'Não consegui carregar o catálogo (' + e.message + '). Abra pelo INICIAR_PC.bat ou por um servidor.');
     });
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
   }

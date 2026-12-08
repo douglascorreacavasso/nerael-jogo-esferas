@@ -9,52 +9,26 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icone.svg" type="image/svg+xml">
 <style>
-/* tela de carregamento: só transform e opacidade (leve em qualquer aparelho); fica aqui para aparecer na hora */
-#carregando{position:fixed;inset:0;z-index:50;display:grid;place-items:center;text-align:center;color:#fff;font-family:"Segoe UI",system-ui,Roboto,Arial,sans-serif;
-  background:radial-gradient(ellipse at 50% 42%,#2a1880 0%,#0c0f3d 45%,#050824 80%)}
-.cg-caixa{width:min(86vw,440px)}
-.cg-orbita{position:relative;width:min(46vmin,190px);height:min(46vmin,190px);margin:0 auto 6px}
-.cg-anel{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(190,170,255,.45)}
-.cg-a2{inset:18%;border-style:dotted;border-color:rgba(120,180,255,.5);animation:cg-gira 9s linear infinite reverse}
-.cg-a1{animation:cg-gira 14s linear infinite}
-.cg-nucleo{position:absolute;left:50%;top:50%;width:34%;height:34%;transform:translate(-50%,-50%);border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#fff 0 6%,#d9c8ff 18%,#8a5cff 45%,#2a1070 80%,#120830 100%);
-  box-shadow:0 0 18px #9a6bff,0 0 40px rgba(140,90,255,.6),inset 0 0 10px rgba(255,255,255,.5);animation:cg-pulsa 1.8s ease-in-out infinite}
-.cg-gira{position:absolute;inset:0;animation:cg-gira 2.4s linear infinite}
-.cg-g2{animation-duration:3.1s;animation-delay:-1s}.cg-g3{animation-duration:3.9s;animation-delay:-2.2s}
-.cg-b{position:absolute;left:50%;top:-1%;width:19%;height:19%;margin-left:-9.5%;border-radius:50%;border:2px solid rgba(255,255,255,.85)}
-.cg-g2 .cg-b{top:17%}.cg-g3 .cg-b{top:8%}
-.cg-v{background:radial-gradient(circle at 35% 30%,#ffd0e0,#ff2e6e 45%,#5e011f);box-shadow:0 0 14px #ff2e6e}
-.cg-z{background:radial-gradient(circle at 35% 30%,#d6f0ff,#2f8cff 45%,#001e5f);box-shadow:0 0 14px #2f8cff}
-.cg-m{background:radial-gradient(circle at 35% 30%,#fffbe0,#ffd23f 45%,#6d3b01);box-shadow:0 0 14px #ffd23f}
-@keyframes cg-gira{to{transform:rotate(360deg)}}
-@keyframes cg-pulsa{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.08)}}
-#carregando h1{font-family:Bahnschrift,"Segoe UI",sans-serif;letter-spacing:.18em;margin:6px 0 0;font-size:clamp(30px,8vw,52px);
-  background:linear-gradient(180deg,#fff,#d9c8ff 50%,#9d86ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.cg-sub{letter-spacing:.32em;font-size:11px;opacity:.75;margin:4px 0 14px}
-#carregando .barra{height:8px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden;margin:0 auto 10px;border:1px solid rgba(180,160,255,.35)}
-#carregando .barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff2e6e,#b04dff,#2f8cff);transition:width .25s}
-#carga-txt{margin:0;font-size:14px;opacity:.9}#carga-modo{margin:6px 0 0;font-size:12px;opacity:.6}
-/* 06/12 (doug: "fundo estelar, com uma animaçãozinha mais bacana, efeito CSS tridimensional; mesmo padrão das outras páginas"):
-   céu de estrelas em 3 camadas que vêm devagar na direção de quem olha (perspectiva 3D), nebulosas nas cores do jogo,
-   e as 3 primárias girando em anéis inclinados em 3D em volta do núcleo. Só transform e opacidade (leve). */
-#carregando{background:radial-gradient(ellipse at 22% 30%,rgba(180,60,200,.35),transparent 45%),radial-gradient(ellipse at 80% 70%,rgba(40,120,255,.32),transparent 50%),
-  radial-gradient(ellipse at 60% 15%,rgba(255,120,170,.18),transparent 40%),radial-gradient(ellipse at 50% 50%,#170f52 0%,#0a0a33 55%,#04061c 100%);overflow:hidden;perspective:600px}
-.cg-ceu{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
-.cg-est{position:absolute;left:50%;top:50%;width:2px;height:2px;border-radius:50%;background:transparent;animation:cg-vem 18s linear infinite}
-.cg-e2{animation-duration:26s;animation-delay:-9s}.cg-e3{animation-duration:34s;animation-delay:-20s}
-@keyframes cg-vem{0%{transform:translateZ(-600px);opacity:0}12%{opacity:1}100%{transform:translateZ(420px);opacity:.9}}
-.cg-caixa{position:relative;z-index:2}
-.cg-orbita{transform-style:preserve-3d;transform:rotateX(64deg) rotateZ(-8deg);width:min(52vmin,230px);height:min(52vmin,230px)}
-.cg-anel{border:1.5px solid rgba(190,170,255,.5);box-shadow:0 0 14px rgba(150,120,255,.35)}
-.cg-a2{border-style:dashed}
-.cg-nucleo{transform:translate(-50%,-50%) rotateX(-64deg);animation:cg-pulsa3d 2.4s ease-in-out infinite}
-@keyframes cg-pulsa3d{0%,100%{transform:translate(-50%,-50%) rotateX(-64deg) scale(1)}50%{transform:translate(-50%,-50%) rotateX(-64deg) scale(1.08)}}
-.cg-gira{transform-style:preserve-3d}
-.cg-b{animation:cg-contra 2.4s linear infinite}.cg-g2 .cg-b{animation-duration:3.1s;animation-delay:-1s}.cg-g3 .cg-b{animation-duration:3.9s;animation-delay:-2.2s}
-@keyframes cg-contra{from{transform:rotateZ(0) rotateX(-64deg)}to{transform:rotateZ(-360deg) rotateX(-64deg)}}   /* a bolinha gira junto com o anel, mas fica sempre de frente (redonda) */
-#carregando h1{font-family:"Exo 2",Bahnschrift,"Segoe UI",sans-serif;font-weight:800;text-shadow:0 0 18px rgba(170,130,255,.55)}
-@media (prefers-reduced-motion:reduce){.cg-est{animation:none;opacity:.8}}
+/* A própria arte aprovada, sem reconstrução do logo ou portal. */
+#carregando{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;background:#080727;color:white;font-family:system-ui,sans-serif}
+.cg-foto{position:relative;width:min(100vw,177.6833vh);aspect-ratio:1672/941;isolation:isolate;background:url('img/portal_exato.webp') center/100% 100% no-repeat;overflow:hidden}
+.cg-luz{position:absolute;inset:0;background:inherit;pointer-events:none;mask-image:radial-gradient(ellipse 23% 29% at 50% 23%,black 0%,transparent 95%);animation:cg-luz 3s ease-in-out infinite}
+.cg-esferas-luz{position:absolute;inset:0;background:inherit;mask-image:radial-gradient(ellipse 4% 6% at 41.6% 27%,black,transparent),radial-gradient(ellipse 4% 6% at 45.3% 33%,black,transparent),radial-gradient(ellipse 4% 6% at 56.8% 35%,black,transparent);animation:cg-luz 2.7s ease-in-out infinite reverse;pointer-events:none}
+.cg-raio{position:absolute;inset:0;background:inherit;mask-image:radial-gradient(ellipse 10% 13% at 50% 90%,black,transparent);animation:cg-luz 4s ease-in-out infinite reverse;pointer-events:none}
+.cg-orbita-luz{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cg-orbita-luz i{position:absolute;left:0;top:0;width:.45%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 8px 3px #a9a5ff;offset-path:ellipse(15% 6% at 50% 28%);offset-rotate:0deg;animation:cg-orbita 8s linear infinite}
+.cg-orbita-luz i:nth-child(2){animation-delay:-4s;box-shadow:0 0 8px 3px #ff9a45}
+#carregando .barra{position:absolute;left:20.68%;top:65.04%;width:58.62%;height:3.91%;border-radius:999px;overflow:hidden;background:url('img/portal_trilho.webp') center/100% 100% no-repeat;margin:0;padding:0;border:0}
+#carga-barra{display:block;position:absolute;inset:0 auto 0 0;width:0%;overflow:hidden;transition:width .16s linear;border-radius:999px;background:none}
+.cg-plasma{position:absolute;inset:0;background:url('img/portal_plasma.webp') left center/100% 100% no-repeat;opacity:1}
+.cg-fluxo{position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,#ffffff70 50%,transparent 70%);background-size:180% 100%;mix-blend-mode:screen;animation:cg-fluxo 2.4s linear infinite;pointer-events:none}
+.cg-status-real{position:absolute;left:20%;right:20%;bottom:4%;text-align:center;font-size:clamp(9px,1.1vw,16px);text-shadow:0 1px 5px #000;color:#f1e6ff}
+#carga-txt,#carga-modo{margin:0;line-height:1.3}#carga-modo{font-size:.8em;opacity:.75}
+@keyframes cg-luz{0%,100%{filter:brightness(1);opacity:0}50%{filter:brightness(1.28);opacity:.85}}
+@keyframes cg-orbita{to{offset-distance:100%}}
+@keyframes cg-fluxo{from{background-position:160% 0}to{background-position:-80% 0}}
+body.leve .cg-orbita-luz,body.anim-suave .cg-orbita-luz{display:none}body.leve .cg-luz,body.leve .cg-raio{animation-duration:6s}
+@media(prefers-reduced-motion:reduce){#carregando *,#carregando *:before,#carregando *:after{animation:none!important;transition:none!important}.cg-orbita-luz{display:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -78,25 +52,13 @@
 </div>
 
 <div id="carregando" aria-live="polite">
-  <div class="cg-ceu" aria-hidden="true"><i class="cg-est cg-e1"></i><i class="cg-est cg-e2"></i><i class="cg-est cg-e3"></i></div>
-  <div class="cg-caixa">
-    <div class="cg-orbita" aria-hidden="true">
-      <span class="cg-anel cg-a1"></span><span class="cg-anel cg-a2"></span>
-      <span class="cg-nucleo"></span>
-      <span class="cg-gira"><i class="cg-b cg-v"></i></span>
-      <span class="cg-gira cg-g2"><i class="cg-b cg-z"></i></span>
-      <span class="cg-gira cg-g3"><i class="cg-b cg-m"></i></span>
-    </div>
-    <h1>NERAEL</h1>
-    <p class="cg-sub">JOGO DE COMBINAÇÕES COGNITIVAS</p>
-    <div class="barra"><i id="carga-barra"></i></div>
-    <p id="carga-txt">Carregando…</p>
-    <p id="carga-modo"></p>
+  <div class="cg-foto" role="group" aria-label="NERAEL — Jogo de Combinações Cognitivas. Abrindo portal de exploração.">
+    <div class="cg-luz" aria-hidden="true"></div><div class="cg-esferas-luz" aria-hidden="true"></div><div class="cg-raio" aria-hidden="true"></div>
+    <div class="cg-orbita-luz" aria-hidden="true"><i></i><i></i></div>
+    <div class="barra" role="progressbar" aria-label="Carregamento do jogo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="carga-barra"><span class="cg-plasma"></span><span class="cg-fluxo"></span></i></div>
+    <div class="cg-status-real"><p id="carga-txt">Inicializando…</p><p id="carga-modo"></p></div>
   </div>
 </div>
-<script>(function(){var c=['#ffffff','#cfe3ff','#e6d4ff','#ffd9ec'];document.querySelectorAll('.cg-est').forEach(function(e,k){var s=[],n=[170,120,80][k];
-for(var i=0;i<n;i++){var a=Math.random()*6.283,r=Math.pow(Math.random(),.6)*95;s.push((Math.cos(a)*r).toFixed(1)+'vmax '+(Math.sin(a)*r*.62).toFixed(1)+'vmax 0 '+(k?(Math.random()<.2?'1px':'0'):'0')+' '+c[i%4]);}
-e.style.boxShadow=s.join(',');});})();</script>
 
 <main id="palco">
 
