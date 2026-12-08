@@ -1,6 +1,6 @@
 /* Service worker: guarda o jogo no aparelho para jogar sem internet (GitHub Pages / servidor local).
  * Ao mudar qualquer arquivo, suba a VERSAO para o celular pegar a nova. */
-var VERSAO = 'esferas-v1.14.4-planetas-home';
+var VERSAO = 'esferas-v1.15.0-modo-queda';
 var ARQUIVOS = ['./', 'index.html', 'css/jogo.css', 'js/algebra.js', 'js/simbolos.js', 'js/modelo_esferas.js', 'js/esfera.js', 'js/esfera3d.js', 'js/sons.js', 'js/aprendizado.js', 'js/tabuleiro.js', 'js/placas.js', 'dados/estrelas_placas.js', 'js/telas_extra.js', 'js/jogo.js', 'js/teste_celular.js', 'css/placas.css',
   'dados/catalogo.json', 'manifest.webmanifest', 'img/icone.svg', 'img/portal_exato.webp', 'img/portal_trilho.webp', 'img/portal_plasma.webp'];
 self.addEventListener('install', function (e) {
