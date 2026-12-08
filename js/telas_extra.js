@@ -96,8 +96,25 @@
   /* ================= 3. MODO QUEDA (física) ================= */
   var Q = null;
   var CHAVE_Q = 'nerael_esferas_queda';
-  function melhor() { try { return +(JSON.parse(localStorage.getItem(CHAVE_Q) || '{}').melhor || 0); } catch (e) { return 0; } }
-  function gravarMelhor(p) { try { localStorage.setItem(CHAVE_Q, JSON.stringify({ melhor: p, quando: Date.now() })); } catch (e) { } }
+  // 08/12 (doug 02/12): Modo Queda é modo de jogo próprio (botão na tela inicial), com progresso e histórico só dele
+  function lerQ() { try { var d = JSON.parse(localStorage.getItem(CHAVE_Q) || '{}'); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; } }
+  function gravarQ(d) { try { localStorage.setItem(CHAVE_Q, JSON.stringify(d)); } catch (e) { } }
+  function melhor() { return +(lerQ().melhor || 0); }
+  function gravarPartida(p, faixa) {
+    var d = lerQ(), L = Array.isArray(d.partidas) ? d.partidas : [];
+    L.unshift({ pts: p, faixa: faixa, quando: Date.now() }); d.partidas = L.slice(0, 12);
+    d.jogos = (+d.jogos || 0) + 1; d.maiorFaixa = Math.max(+d.maiorFaixa || 0, faixa);
+    if (p > (+d.melhor || 0)) { d.melhor = p; d.quando = Date.now(); }
+    gravarQ(d);
+  }
+  function desenharHistQ() {
+    var ol = document.querySelector('#t-queda .q-hist ol'); if (!ol) return;
+    var d = lerQ(), L = Array.isArray(d.partidas) ? d.partidas : [];
+    ol.innerHTML = L.length ? L.slice(0, 6).map(function (x) {
+      var q = new Date(x.quando); return '<li><b>' + (+x.pts || 0).toLocaleString('pt-BR') + '</b> pts · faixa ' + (x.faixa || 1) + '<small>' + q.toLocaleDateString('pt-BR') + ' ' + q.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '</small></li>';
+    }).join('') : '<li class="vazio">Nenhuma partida ainda.</li>';
+    var tt = document.querySelector('#t-queda .q-hist .tt'); if (tt) tt.textContent = 'Suas partidas' + (d.jogos ? ' (' + d.jogos + ')' : '');
+  }
   function raioQ(nv, base) { return base * (0.62 + 0.16 * Math.min(nv - 1, 9)); }     // cresce até a faixa 10 e para (30 faixas não cabem num pote)
   function sorteio() {      // o que cai: as cores da faixa 1 que o jogador já tem (no começo, as 3 primárias)
     var L = J.lista().filter(function (x) { return x.nivel === 1; }); if (!L.length) L = ['VRM-00', 'AZL-00', 'AML-00'].map(it);
@@ -110,7 +127,7 @@
     Q = { cv: cv, ctx: cv.getContext('2d'), bolas: [], pts: 0, prox: sorteio(), mira: .5, fim: false, acima: 0, parar: false, ult: 0, junta: [] };
     Q.atual = sorteio();
     $('.q-fim', t).hidden = true;
-    medirQ(); desenharProx(); placar();
+    medirQ(); desenharProx(); placar(); desenharHistQ();
     requestAnimationFrame(passo);
   }
   function medirQ() {
@@ -191,7 +208,8 @@
   }
   function fimQueda() {
     Q.fim = true; window.Sons && Sons.tocar('erro');
-    var rec = Q.pts > melhor(); if (rec) gravarMelhor(Q.pts);
+    var rec = Q.pts > melhor();
+    gravarPartida(Q.pts, Q.bolas.reduce(function (m, b) { return Math.max(m, b.it.nivel || 1); }, 1)); desenharHistQ();
     var f = $('#t-queda .q-fim'); f.hidden = false;
     $('b', f).textContent = Q.pts.toLocaleString('pt-BR') + ' pontos';
     $('small', f).textContent = rec ? 'Novo recorde!' : 'Recorde: ' + melhor().toLocaleString('pt-BR');
@@ -225,6 +243,7 @@
       if (nome === 'queda') requestAnimationFrame(iniciarQueda);
     },
     abrirArvore: abrirArvore,
-    queda: function () { return Q; }
+    queda: function () { return Q; },
+    dadosQueda: lerQ
   };
 })();

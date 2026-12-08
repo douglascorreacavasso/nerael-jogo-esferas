@@ -757,3 +757,10 @@ body.tema-claro .cartao .esf-lugar::before { opacity: .85; }
 .cartao .cat-hex,.cartao .cat-codigo{display:block;overflow:hidden;text-overflow:ellipsis;}
 .cartao .cat-codigo{font-family:monospace;color:var(--texto2);}
 body.retrato .cartao[data-item-id] .cl:has(.cat-hex){font-size:calc(1rem * var(--tx));}
+
+/* 08/12: histórico próprio do Modo Queda */
+.q-hist { width: 100%; margin-top: auto; text-align: left; }
+.q-hist ol { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; max-height: 13rem; overflow: auto; }
+.q-hist li { font-size: calc(.85rem * var(--tx, 1)); color: #e6e2ff; padding: .3rem .7rem; border-radius: .7rem; background: rgba(120, 90, 255, .18); border: .06rem solid rgba(180, 150, 255, .35); }
+.q-hist li b { color: #ffd36b; } .q-hist li small { float: right; color: #a9a2d8; } .q-hist li.vazio { color: #a9a2d8; background: none; border: 0; }
+body.tema-claro .q-hist li { color: #2b1f66; } body.tema-claro .q-hist li small { color: #5a4ca8; }

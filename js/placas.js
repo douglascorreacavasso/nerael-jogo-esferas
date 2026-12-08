@@ -407,6 +407,10 @@
       document.body.appendChild(f);
       var g = document.createElement('button'); g.className = 'hot ico-hot pl-inicio-cfg'; g.type = 'button'; g.textContent = '⚙'; g.setAttribute('aria-label', 'Configurações');
       g.addEventListener('click', function () { J.mostrar('config'); }); document.body.appendChild(g);
+      // 08/12 (doug 02/12): Modo Queda = modo de jogo próprio, com botão na tela inicial (não fica dentro do catálogo)
+      var mq = document.createElement('button'); mq.className = 'pl-inicio-queda'; mq.type = 'button'; mq.setAttribute('aria-label', 'Modo Queda');
+      mq.innerHTML = '<span class="ic" aria-hidden="true">⬇</span><span>Modo Queda</span><span class="seta" aria-hidden="true">→</span>';
+      mq.addEventListener('click', function () { window.Sons && Sons.destravar(); J.mostrar('queda'); }); document.body.appendChild(mq);
     }
     if (f.getAttribute('src') !== src) f.setAttribute('src', src);
   }

@@ -265,3 +265,12 @@ body.tema-claro .pl-seg[data-cfg=tema] button:not(.ativo) { background: transpar
 /* o botão do tema que NÃO está escolhido cobre o desenho da imagem por baixo (no claro aparecia uma pílula escura) */
 .pl-seg[data-cfg=tema] button:not(.ativo) { background: rgba(14, 16, 58, .94) !important; }
 body.tema-claro .pl-seg[data-cfg=tema] button:not(.ativo) { background: rgba(255, 255, 255, .96) !important; }
+
+/* 08/12 (doug 02/12): botão do Modo Queda na tela inicial, no mesmo vidro neon dos botões da abertura */
+.pl-inicio-queda { position: fixed; right: 2.2vw; bottom: 2.4vh; z-index: 4; display: none; align-items: center; gap: .7em; padding: .55em 1.3em; border-radius: 2em; cursor: pointer;
+  font: 700 clamp(14px, 1.35vw, 22px)/1 "Exo 2", system-ui, sans-serif; letter-spacing: .02em; color: #fff; border: 2px solid #c58bff;
+  background: linear-gradient(180deg, rgba(150, 70, 255, .85), rgba(70, 20, 170, .9)); box-shadow: 0 0 .9em #a855ff, 0 0 2.2em rgba(168, 85, 255, .55), inset 0 0 .8em rgba(255, 255, 255, .25);
+  text-shadow: 0 0 .5em #e3c6ff; }
+.pl-inicio-queda .ic { display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 .6em #fff; }
+.pl-inicio-queda:hover, .pl-inicio-queda:focus-visible { filter: brightness(1.15); box-shadow: 0 0 1.2em #c58bff, 0 0 2.8em rgba(168, 85, 255, .75); outline: none; }
+body.placas.tela-inicio .pl-inicio-queda { display: flex; }
