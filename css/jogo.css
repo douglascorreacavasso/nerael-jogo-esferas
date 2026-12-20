@@ -543,6 +543,11 @@ body.vire #palco, body.vire #avisos { visibility: hidden; }
 #vire p { margin: 0 auto 18px; max-width: 300px; opacity: .85; font-size: 16px; line-height: 1.4; }
 #vire button { padding: 14px 22px; border-radius: 28px; border: 2px solid #ff2e6e; color: #fff; font-size: 16px; font-weight: 700;
   background: linear-gradient(180deg, #7a0f3a, #2a0820); box-shadow: 0 0 14px #ff2e6e; }
+/* 20/12: botão de instalar no aviso "vire o celular" — Android baixa o APK; iPhone vê as instruções do Safari */
+#vire .vire-ou { margin: 14px auto 10px; opacity: .6; font-size: 13px; letter-spacing: .2em; }
+#vire a#bt-baixar-vire { display: inline-block; padding: 14px 22px; border-radius: 28px; text-decoration: none; color: #fff;
+  font-size: 16px; font-weight: 700; border: 2px solid #3ddc84; background: linear-gradient(180deg, #0f5c34, #07271a); box-shadow: 0 0 14px #3ddc84; }
+#vire #vire-ios { margin-top: 12px; } #vire #vire-ios p { font-size: 14px; margin-bottom: 0; }
 .cel-gira { width: 96px; height: 96px; color: #b9a3ff; filter: drop-shadow(0 0 10px #8a5cff); animation: cel-gira 2.4s ease-in-out infinite; }
 @keyframes cel-gira { 0%, 25% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
 body.movel .aviso { font-size: 12px; padding: 6px 12px; max-width: 60vw; }

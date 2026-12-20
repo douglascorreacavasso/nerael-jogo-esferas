@@ -58,6 +58,7 @@ O nível sobe com o XP.
 
 ## 10. Problemas comuns
 - **Não abre no celular em pé:** vire o celular.
+- **Não quer virar? Instale (20/12):** o mesmo aviso mostra o botão **⬇ Instalar o jogo no celular** — no Android, baixa o APK do jogo direto (na instalação, aceite "fontes desconhecidas"); no iPhone, mostra como instalar pelo Safari ("Adicionar à Tela de Início"), porque o iPhone não instala APK.
 - **Lento:** Configurações › Mais opções › Modo leve: Ligado.
 - **Travando mesmo com a tela de carregamento (20/12):** o jogo agora se cuida sozinho — mede os quadros por segundo e rebaixa a qualidade das animações (menos brilho, esferas paradas) quando o aparelho não aguenta, e devolve a qualidade quando recupera o fôlego. Para forçar, use o Modo leve: Ligado.
 - **Sem som:** toque uma vez na tela (o navegador só libera o som depois de um toque) e confira Áudio nas configurações.

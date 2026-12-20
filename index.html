@@ -291,6 +291,9 @@ body.leve .cg-orbita-luz,body.anim-suave .cg-orbita-luz{display:none}body.leve .
     <h2>Vire o celular</h2>
     <p>O Jogo das Esferas é jogado com o celular deitado (na horizontal).</p>
     <button id="bt-girar">Tela cheia na horizontal</button>
+    <p class="vire-ou">— ou —</p>
+    <a id="bt-baixar-vire" href="jogo-das-esferas.apk" download>⬇ Instalar o jogo no celular</a>
+    <div id="vire-ios" hidden><p><b>No iPhone:</b> o jogo não tem APK — abra pelo Safari, toque em <b>Compartilhar</b> ▸ <b>“Adicionar à Tela de Início”</b> e ele instala como aplicativo, em tela cheia e deitado.</p></div>
   </div>
 </div>
 <div id="avisos" aria-live="polite"></div>
@@ -313,6 +316,19 @@ body.leve .cg-orbita-luz,body.anim-suave .cg-orbita-luz{display:none}body.leve .
 /* 20/12 (pedido do doug): forçar a tela deitada — no APK o giro já vem travado pelo manifesto;
    na web, trava a orientação na horizontal no primeiro toque (só funciona com tela cheia ativa). */
 (function () {
+  /* 20/12 (pedido do doug): no aviso de "vire o celular", oferecer também INSTALAR o jogo.
+     Android (e outros) baixam o APK direto; iPhone não instala APK, então recebe as instruções
+     de "Adicionar à Tela de Início". Ajuste URL_APK para o endereço do APK no seu site. */
+  var URL_APK = 'jogo-das-esferas.apk';
+  var ua = navigator.userAgent || '';
+  var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+  var bt = document.getElementById('bt-baixar-vire'), bx = document.getElementById('vire-ios');
+  if (bt && !ios) bt.href = URL_APK;                 // Android/Windows/tablet: baixa o instalador
+  else if (bt && ios) {                              // iPhone/iPad: esconde o botão do APK e mostra o caminho do Safari
+    bt.style.display = 'none';
+    var ou = bt.previousElementSibling; if (ou && ou.classList && ou.classList.contains('vire-ou')) ou.style.display = 'none';
+    if (bx) bx.hidden = false;
+  }
   function girar() {
     document.removeEventListener('touchstart', girar, true);
     if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {});
