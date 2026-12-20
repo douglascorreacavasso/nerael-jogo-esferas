@@ -764,3 +764,45 @@ body.retrato .cartao[data-item-id] .cl:has(.cat-hex){font-size:calc(1rem * var(-
 .q-hist li { font-size: calc(.85rem * var(--tx, 1)); color: #e6e2ff; padding: .3rem .7rem; border-radius: .7rem; background: rgba(120, 90, 255, .18); border: .06rem solid rgba(180, 150, 255, .35); }
 .q-hist li b { color: #ffd36b; } .q-hist li small { float: right; color: #a9a2d8; } .q-hist li.vazio { color: #a9a2d8; background: none; border: 0; }
 body.tema-claro .q-hist li { color: #2b1f66; } body.tema-claro .q-hist li small { color: #5a4ca8; }
+
+/* ----- 20/12/2026: tipo de combinação (fusão × evolução) + pulso da esfera no resultado ----- */
+.res-tipo { display: inline-flex; align-items: center; margin: 0 0 .9rem; padding: .45rem 1.3rem; border-radius: 999px;
+  border: .14rem solid #ff9a3d; color: #ffd23f; background: rgba(64, 32, 8, .55);
+  font-weight: 800; font-size: calc(1.05rem * var(--tx)); letter-spacing: .14em; text-transform: uppercase; }
+.res-tipo::before { content: "✳"; margin-right: .6rem; font-size: 1.2em; }
+.res-tipo.evolucao { border-color: #7fb2ff; color: #bfe0ff; background: rgba(10, 30, 70, .55); }
+.res-tipo.evolucao::before { content: "▲"; }
+.res-tipo[hidden] { display: none; }
+.res-pulso-lin .num { font-size: calc(1.7rem * var(--tx)); min-width: 0; max-width: 21rem; line-height: 1.15; }
+.res-pulso-txt { font-size: calc(1.02rem * var(--tx)); line-height: 1.35; color: #cfe6ff; margin-top: .4rem; max-height: 6.4rem; overflow: auto; }
+body.tema-claro .res-pulso-txt { color: #333; }
+.comp small.pc, .comp small .pc { color: #9ad8ff; }
+
+/* ----- 20/12/2026: governador de desempenho (js/desempenho.js) — aparelho fraco sem desfoque, decoração parada ----- */
+body.perf-fraco .e4-simb { filter: drop-shadow(0 0 4px var(--c)) !important; animation: none !important; }
+body.perf-fraco .particulas i { box-shadow: none !important; }
+body.perf-fraco .esf .v3-orbita { filter: none !important; }
+body.perf-critico .e4-simb, body.perf-critico .e4-orbcss i { animation: none !important; filter: drop-shadow(0 0 3px var(--c)) !important; }
+body.perf-critico .arv-linhas path, body.perf-critico .flutua, body.perf-critico .v3-orbita { animation: none !important; }
+
+/* ----- 20/12/2026: Modo Queda 2ª rodada — missão da partida, Energia Pulso ----- */
+.q-missao { position: absolute; left: 50%; top: .8rem; transform: translateX(-50%); z-index: 2; padding: .5rem 1.4rem;
+  text-align: center; max-width: min(34rem, 60%); pointer-events: none; }
+.q-missao small { display: block; font-size: calc(.72rem * var(--tx, 1)); letter-spacing: .18em; color: #9ad8ff; text-transform: uppercase; }
+.q-missao b { display: block; font-size: calc(1.05rem * var(--tx, 1)); color: #fff; line-height: 1.25; }
+.q-mis-barra { height: .4rem; border-radius: 999px; background: rgba(255, 255, 255, .15); overflow: hidden; margin-top: .35rem; }
+.q-mis-barra i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #ffd23f, #ff9a3d); transition: width .3s; }
+.q-missao.feita .q-mis-barra i { background: #7dffa8; } .q-missao.feita b { color: #7dffa8; }
+.q-missao.perdeu .q-mis-barra i { background: #ff6e96; } .q-missao.perdeu b { color: #ff9db8; }
+body.tema-claro .q-missao b { color: #2b1f66; }
+.q-energia { position: absolute; left: 1.2rem; bottom: 1.4rem; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+.q-energia span { font-size: calc(.6rem * var(--tx, 1)); letter-spacing: .14em; color: #ffcf8a; text-transform: uppercase; text-align: center; max-width: 5.4rem; line-height: 1.3; }
+.q-en-barra { width: 1.3rem; height: 30%; min-height: 5.4rem; border-radius: 999px; background: rgba(20, 14, 50, .7);
+  border: .12rem solid rgba(255, 200, 120, .5); overflow: hidden; display: flex; align-items: flex-end; }
+.q-en-barra i { display: block; width: 100%; height: 0%; background: linear-gradient(0deg, #ff9a0a, #ffd23f); transition: height .25s; }
+.q-en-btn { border-radius: 50%; width: 3.4rem; height: 3.4rem; font-size: 1.5rem; border: .14rem solid #ffb347;
+  background: rgba(60, 36, 8, .7); color: #8f8577; cursor: pointer; padding: 0; }
+.q-en-btn.pronto { color: #fff; background: linear-gradient(0deg, #ff9a0a, #ffd23f); box-shadow: 0 0 1.2rem #ffab2e; animation: q-en-pulsa 1s ease-in-out infinite; }
+@keyframes q-en-pulsa { 50% { box-shadow: 0 0 2.2rem #ffc95e; } }
+body.leve .q-en-btn.pronto, body.perf-critico .q-en-btn.pronto, body.anim-nenhuma .q-en-btn.pronto { animation: none; }
+body.tema-claro .q-en-barra { background: rgba(255, 244, 224, .8); } body.tema-claro .q-energia span { color: #8a5a10; }

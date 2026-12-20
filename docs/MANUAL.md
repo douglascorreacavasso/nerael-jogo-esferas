@@ -21,6 +21,8 @@
 ## 4. Resultado
 Mostra a esfera nova, o selo (**CANÔNICO** = existe no catálogo do Nerael; **NOVA DESCOBERTA** = não existe), o nome, a faixa
 (01 a 30), os pulsos, as esferas usadas e como ela foi formada. **Fazer nova combinação** volta; **Explorar catálogo** abre o catálogo.
+- **20/12/2026:** um selo diz o **tipo de combinação**: ✳ **FUSÃO** (as cores se juntam numa só) ou ▲ **EVOLUÇÃO** (sobe para a faixa seguinte).
+- Logo abaixo do nome, a linha **"Pulso da esfera"** mostra, conforme o catálogo, o pulso da esfera nova (ex.: Roxo Puro → Aplicação) e, no texto, o que ela faz e de que fusão nasceu. Cada componente usado também mostra o pulso dele.
 
 ## 5. Tabuleiro de anéis
 - **O mapa:** cada anel é uma faixa (01 no centro). Toque numa esfera para ver os **detalhes**; arraste para mover; roda do mouse
@@ -41,6 +43,7 @@ Mostra a esfera nova, o selo (**CANÔNICO** = existe no catálogo do Nerael; **N
 - **Histórico:** as descobertas em linha do tempo (data, hora, faixa, selo). Toque numa para ver a árvore.
 - **Modo Queda:** jogo à parte. Mova sobre o pote e solte; duas esferas **iguais** que se tocam evoluem e dão pontos.
   Se uma passar da linha tracejada por 2 s, acaba. Não mexe nas descobertas nem no XP.
+- **Novo (20/12):** cada partida sorteia uma **Missão** (junte pares antes do cometa passar · alcance uma faixa sem encostar na linha · quebre um **Guardião** coroado), com bônus ao cumprir. Enquanto o cometa cruza o céu, as junções valem **em dobro**. De vez em quando cai uma esfera de **gelo** (destrava com junções vizinhas). A onda de cada junção **empurra as vizinhas** — reação em cadeia multiplica os pontos (×2, ×3…). A barra de **Energia Pulso** enche a cada junção: cheia, o botão ⚡ empurra a pilha para cima. Linha de limite pulsa em vermelho, o celular tica ao juntar, e a física roda em passos fixos — mesma velocidade em qualquer aparelho.
 
 ## 8. Configurações
 - **Tema:** escuro ou claro (céu claro). **Animações:** Suave (mais calmo), Normal, Intensa.
@@ -56,4 +59,5 @@ O nível sobe com o XP.
 ## 10. Problemas comuns
 - **Não abre no celular em pé:** vire o celular.
 - **Lento:** Configurações › Mais opções › Modo leve: Ligado.
+- **Travando mesmo com a tela de carregamento (20/12):** o jogo agora se cuida sozinho — mede os quadros por segundo e rebaixa a qualidade das animações (menos brilho, esferas paradas) quando o aparelho não aguenta, e devolve a qualidade quando recupera o fôlego. Para forçar, use o Modo leve: Ligado.
 - **Sem som:** toque uma vez na tela (o navegador só libera o som depois de um toque) e confira Áudio nas configurações.

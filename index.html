@@ -191,9 +191,12 @@ body.leve .cg-orbita-luz,body.anim-suave .cg-orbita-luz{display:none}body.leve .
     <div class="res-xp" id="res-xp"></div>
     <div class="res-info">
       <div class="k">Elemento resultante</div>
+      <div class="res-tipo" id="res-tipo" hidden></div>
       <div class="nome-res" id="res-nome"></div>
       <div class="res-lin"><span id="res-simb"></span><span class="num" id="res-niv"></span><span><b id="res-niv-nome"></b><small>Classe cognitiva</small></span></div>
+      <div class="res-lin res-pulso-lin"><span data-ico="pulso"></span><span class="num" id="res-pulso-nome">—</span><span><b>Pulso da esfera</b><small>O que ela faz · conforme o catálogo</small></span></div>
       <div class="res-lin"><span data-ico="rede"></span><span class="num" id="res-cx"></span><span><b>Pulsos na composição</b><small>Nível de complexidade</small></span></div>
+      <div class="res-pulso-txt" id="res-pulso"></div>
       <div class="res-desc" id="res-desc"></div>
     </div>
     <div class="res-paineis">
@@ -276,6 +279,8 @@ body.leve .cg-orbita-luz,body.anim-suave .cg-orbita-luz{display:none}body.leve .
       <p class="pq">Modo à parte: não mexe nas suas descobertas nem no seu XP.</p><button class="btn ouro q-de-novo">↻ Recomeçar</button>
       <div class="q-hist"><div class="tt">Suas partidas</div><ol></ol></div></div>
     <div class="q-pote"><canvas id="queda-canvas" aria-label="Pote do Modo Queda"></canvas>
+      <div class="q-missao vidro" hidden role="status"><small>Missão da partida</small><b></b><div class="q-mis-barra"><i></i></div></div>
+      <div class="q-energia"><span>Energia Pulso</span><div class="q-en-barra"><i></i></div><button class="q-en-btn" aria-label="Disparar o Pulso: encha a barra juntando esferas e toque para empurrar a pilha">⚡</button></div>
       <div class="q-fim vidro" hidden><h2>Fim de jogo</h2><b></b><small></small><button class="btn azul-cheio">Jogar de novo</button></div></div>
   </section>
 
@@ -290,6 +295,7 @@ body.leve .cg-orbita-luz,body.anim-suave .cg-orbita-luz{display:none}body.leve .
 </div>
 <div id="avisos" aria-live="polite"></div>
 
+<script src="js/desempenho.js"></script>
 <script src="js/algebra.js"></script>
 <script src="js/simbolos.js"></script>
 <script src="js/modelo_esferas.js"></script>
@@ -303,5 +309,16 @@ body.leve .cg-orbita-luz,body.anim-suave .cg-orbita-luz{display:none}body.leve .
 <script src="js/telas_extra.js"></script>
 <script src="js/jogo.js"></script>
 <script src="js/teste_celular.js"></script>
+<script>
+/* 20/12 (pedido do doug): forçar a tela deitada — no APK o giro já vem travado pelo manifesto;
+   na web, trava a orientação na horizontal no primeiro toque (só funciona com tela cheia ativa). */
+(function () {
+  function girar() {
+    document.removeEventListener('touchstart', girar, true);
+    if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {});
+  }
+  document.addEventListener('touchstart', girar, true);
+})();
+</script>
 </body>
 </html>

@@ -509,13 +509,28 @@
     $('#res-simb').innerHTML = window.Simbolos.svg(it.nivel);
     $('#res-niv-nome').textContent = motor.nomeNivel(it.nivel);
     $('#res-cx').textContent = pulsos(it);
-    $('#res-desc').textContent = it.desc || ('Resultado da integração de ' + its.map(function (x) { return x.nome; }).join(', ') + '.');
+    /* 20/12 (doug: "não ficou claro qual é o pulso dela; não era evolução, era fusão"): o resultado diz
+       o TIPO de combinação e mostra o PULSO da esfera nova conforme o catálogo, em bloco próprio. */
+    var tipo = $('#res-tipo');
+    if (tipo) {
+      tipo.hidden = false;
+      tipo.className = 'res-tipo ' + (acao === 'fundir' ? 'fusao' : 'evolucao');
+      tipo.textContent = acao === 'fundir' ? 'Fusão — as cores se juntam numa só' : 'Evolução — sobe para a faixa seguinte';
+    }
+    var pulsoNome = it.nucleo || '', pulsoCorpo = it.funcao || it.desc || '';
+    var atomoCheio = motor.atomos[it.id];   // 20/12: o resultado do motor pode vir enxuto — busca o átomo completo do catálogo pelo id
+    if (!pulsoCorpo && atomoCheio) pulsoCorpo = atomoCheio.funcao || atomoCheio.desc || '';
+    if (!pulsoNome && atomoCheio) pulsoNome = atomoCheio.nucleo || '';
+    $('#res-pulso-nome').textContent = pulsoNome || '—';
+    $('#res-pulso').textContent = pulsoCorpo || (pulsoNome ? 'Pulso da esfera: ' + pulsoNome.toLowerCase() + '.' : '') ||
+      ('Resultado da integração de ' + its.map(function (x) { return x.nome; }).join(', ') + '.');
+    $('#res-desc').textContent = it.desc || it.nucleo || ('Resultado da integração de ' + its.map(function (x) { return x.nome; }).join(', ') + '.');
     $('#res-xp').textContent = '+' + pts.toLocaleString('pt-BR') + ' XP' + (estado.sequencia >= 2 ? '  ·  sequência ×' + estado.sequencia : '');
     var comps = $('#res-comps'), como = $('#res-como');
     comps.innerHTML = ''; como.innerHTML = '';
     its.forEach(function (c, i) {
       if (i) { comps.insertAdjacentHTML('beforeend', '<span class="op">' + (acao === 'fundir' ? '+' : '›') + '</span>'); como.insertAdjacentHTML('beforeend', '<span class="op">' + (acao === 'fundir' ? '+' : '›') + '</span>'); }
-      var h = '<div class="comp">' + E.html(c, (retrato ? 3.4 : 2.4) * U, { leve: true }) + '<b>' + String(c.nivel).padStart(2, '0') + '</b><b>' + esc(c.nome) + '</b><small>' + esc(motor.nomeNivel(c.nivel)) + '</small></div>';
+      var h = '<div class="comp">' + E.html(c, (retrato ? 3.4 : 2.4) * U, { leve: true }) + '<b>' + String(c.nivel).padStart(2, '0') + '</b><b>' + esc(c.nome) + '</b><small>' + esc(motor.nomeNivel(c.nivel)) + (c.nucleo ? ' · pulso: ' + esc(String(c.nucleo).toLowerCase()) : '') + '</small></div>';
       comps.insertAdjacentHTML('beforeend', h);
       como.insertAdjacentHTML('beforeend', '<div class="comp">' + E.html(c, (retrato ? 2.8 : 1.9) * U, { leve: true }) + '<b>' + esc(c.nome) + '</b></div>');
     });
