@@ -192,7 +192,21 @@
     }
     placar();
   }
+  function mostrarErroQ(er) {    // 20/12 (doug: "no celular nem abre"): o erro aparece na tela — nada morre em silêncio
+    try {
+      var msg = String((er && er.message) || er).slice(0, 160);
+      var f = document.querySelector('#t-queda .q-fim');
+      if (f) { f.hidden = false; var b = f.querySelector('b'), s = f.querySelector('small');
+        if (b) b.textContent = 'Ops — erro no Modo Queda';
+        if (s) s.textContent = msg + ' — toque em Jogar de novo para tentar no modo seguro.'; }
+      try { localStorage.setItem('nerael_queda_erro', msg); } catch (e2) { }
+      if (typeof console !== 'undefined') console.error('Modo Queda:', er);
+    } catch (e3) { }
+  }
   function iniciarQueda() {
+    try { iniciarQuedaInt(); } catch (er) { mostrarErroQ(er); }
+  }
+  function iniciarQuedaInt() {
     var t = $('#t-queda'), cv = $('#queda-canvas', t);
     if (Q) { Q.parar = true; }
     Q = { cv: cv, ctx: cv.getContext('2d'), bolas: [], pts: 0, prox: sorteio(), mira: .5, fim: false, acima: 0, parar: false, ult: 0, junta: [], combo: 0, ultJunta: 0, ultT: undefined,
@@ -204,7 +218,9 @@
     Q.atual = sorteio();   // 20/12: correção — a linha que define a esfera da vez tinha sido perdida na reescrita; sem ela o modo não rodava (TypeError na 1ª frame)
     var mc = $('.q-missao', t); if (mc) mc.classList.remove('feita', 'perdeu');
     $('.q-fim', t).hidden = true;
-    medirQ(); desenharProx(); placar(); atualizarMissao(); desenharHistQ();
+    medirQ();
+    try { desenharProx(); } catch (er2) { var p2 = $('.q-prox', t); if (p2) p2.innerHTML = '<small>' + esc(Q.prox.nome) + '</small>'; }
+    placar(); atualizarMissao(); desenharHistQ();
     requestAnimationFrame(passo);
   }
   function medirQ() {
@@ -326,7 +342,15 @@
     c.moveTo(b.x - b.r * .1, b.y + b.r * .1); c.lineTo(b.x + b.r * .35, b.y - b.r * .45);
     c.stroke();
   }
-  function passo(t) {
+  function passo(t) {            // 20/12: 1º erro ativa o modo seguro (sem brilho/nebulosas/cometa visual); 2º mostra a mensagem e para
+    if (!Q || Q.parar) return;
+    try { passoInt(t); } catch (er) {
+      if (!Q.modoSeguro) { Q.modoSeguro = true; Q.semSombra = true; requestAnimationFrame(passo); }
+      else mostrarErroQ(er);
+      return;
+    }
+  }
+  function passoInt(t) {
     if (!Q || Q.parar) return;
     if (!document.getElementById('t-queda').classList.contains('ativa')) { Q.parar = true; return; }
     if (document.hidden) { Q.ultT = t; requestAnimationFrame(passo); return; }   // 20/12: pausa em aba oculta — não queima bateria nem trava o celular
@@ -354,7 +378,7 @@
     /* cometa da missão (20/12): cruza o céu; enquanto passa, junções valem em dobro */
     if (Q.missao.tipo === 'pares' && !Q.missao.feito && !Q.missao.perdeu && !Q.fim) {
       verMissaoPares(t);
-      if (!Q.missao.feito && !Q.missao.perdeu) {
+      if (!Q.modoSeguro && !Q.missao.feito && !Q.missao.perdeu) {
         var k = Math.min(1, (t - Q.cometa.t0) / Q.cometa.dur);
         var kx = -Q.w * .05 + k * Q.w * 1.1, ky = Q.h * .1 + Math.sin(k * 3) * Q.h * .02;
         c.strokeStyle = 'rgba(180,220,255,.5)'; c.lineWidth = 2; c.beginPath(); c.moveTo(kx - Q.w * .07, ky + Q.h * .03); c.lineTo(kx, ky); c.stroke();
@@ -370,12 +394,12 @@
     if (!Q.fim) {
       var ra = raioQ(Q.atual.nivel, Q.base), xa = Math.max(ra, Math.min(Q.w - ra, Q.mira * Q.w));
       c.strokeStyle = 'rgba(200,220,255,.25)'; c.beginPath(); c.moveTo(xa, ra * 2); c.lineTo(xa, Q.h); c.stroke();
-      var sa = E.sprite(Q.atual, ra, false); c.globalAlpha = .9; c.drawImage(sa, xa - sa.width / 2, ra + 2 - sa.height / 2); c.globalAlpha = 1;
+      var sa = E.sprite(Q.atual, ra, !!Q.semSombra); c.globalAlpha = .9; c.drawImage(sa, xa - sa.width / 2, ra + 2 - sa.height / 2); c.globalAlpha = 1;
     }
     var acima = false;
     Q.bolas.forEach(function (b) {
       if (b.guardiao) { desenharGuardiao(b); return; }
-      var s = E.sprite(b.it, b.r, false); c.drawImage(s, b.x - s.width / 2, b.y - s.height / 2);
+      var s = E.sprite(b.it, b.r, !!Q.semSombra); c.drawImage(s, b.x - s.width / 2, b.y - s.height / 2);
       if (b.gelo) desenharGelo(b);
       c.font = '700 ' + Math.max(9, b.r * .55) + 'px "Exo 2", system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillStyle = 'rgba(255,255,255,.92)';

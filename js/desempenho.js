@@ -27,7 +27,7 @@
     if ((navigator.hardwareConcurrency || 4) <= 4) p++;
     var m = navigator.deviceMemory || 0;
     if (m && m <= 3) p += 2; else if (m && m <= 6) p++;
-    if (('ontouchstart' in window) && Math.min(screen.width || 9e9, screen.height || 9e9) < 500) p++;
+    if (('ontouchstart' in window) && Math.min(screen.width || 9e9, screen.height || 9e9) < 500) p += 2;   // 20/12: celular começa leve e sobe de qualidade só se os fps aguentarem
     return p >= 2 ? 'fraco' : 'ok';
   }
 
