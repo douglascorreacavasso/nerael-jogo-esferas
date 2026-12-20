@@ -539,15 +539,17 @@ body.retrato .bp { font-size: 5rem; } body.retrato .bp .e { font-size: 3rem; mar
   background: radial-gradient(ellipse at 50% 40%, #2a1880, #050824 75%); color: #fff; }
 body.vire #vire { display: grid; }
 body.vire #palco, body.vire #avisos { visibility: hidden; }
-#vire h2 { font-family: var(--fonte-tit); letter-spacing: .12em; text-transform: uppercase; font-size: 28px; margin: 14px 0 8px; text-shadow: 0 0 14px #9a6bff; }
-#vire p { margin: 0 auto 18px; max-width: 300px; opacity: .85; font-size: 16px; line-height: 1.4; }
-#vire button { padding: 14px 22px; border-radius: 28px; border: 2px solid #ff2e6e; color: #fff; font-size: 16px; font-weight: 700;
+#vire h2 { font-family: var(--fonte-tit); letter-spacing: .12em; text-transform: uppercase; font-size: calc(2.4rem * var(--tx)); margin: 1.2rem 0 .7rem; text-shadow: 0 0 14px #9a6bff; }
+#vire p { margin: 0 auto 1.4rem; max-width: 34rem; opacity: .85; font-size: calc(1.25rem * var(--tx)); line-height: 1.4; }
+#vire button { padding: 1.1rem 2rem; border-radius: 2.4rem; border: 2px solid #ff2e6e; color: #fff; font-size: calc(1.25rem * var(--tx)); font-weight: 700;
   background: linear-gradient(180deg, #7a0f3a, #2a0820); box-shadow: 0 0 14px #ff2e6e; }
-/* 20/12: botão de instalar no aviso "vire o celular" — Android baixa o APK; iPhone vê as instruções do Safari */
-#vire .vire-ou { margin: 14px auto 10px; opacity: .6; font-size: 13px; letter-spacing: .2em; }
-#vire a#bt-baixar-vire { display: inline-block; padding: 14px 22px; border-radius: 28px; text-decoration: none; color: #fff;
-  font-size: 16px; font-weight: 700; border: 2px solid #3ddc84; background: linear-gradient(180deg, #0f5c34, #07271a); box-shadow: 0 0 14px #3ddc84; }
-#vire #vire-ios { margin-top: 12px; } #vire #vire-ios p { font-size: 14px; margin-bottom: 0; }
+/* 20/12: botão de instalar no aviso "vire o celular" — Android baixa o APK; iPhone vê as instruções do Safari
+   20/12 (2ª correção, doug: "texto de baixar mega pequeno no celular"): o bloco inteiro agora usa a mesma
+   escala rem do jogo (var(--tx)) — nada de pixels fixos no aviso. */
+#vire .vire-ou { margin: 1.2rem auto .8rem; opacity: .6; font-size: calc(1rem * var(--tx)); letter-spacing: .2em; }
+#vire a#bt-baixar-vire { display: inline-block; padding: 1.1rem 2rem; border-radius: 2.4rem; text-decoration: none; color: #fff;
+  font-size: calc(1.25rem * var(--tx)); font-weight: 700; border: 2px solid #3ddc84; background: linear-gradient(180deg, #0f5c34, #07271a); box-shadow: 0 0 14px #3ddc84; }
+#vire #vire-ios { margin-top: 1rem; } #vire #vire-ios p { font-size: calc(1.1rem * var(--tx)); margin-bottom: 0; max-width: 32rem; }
 .cel-gira { width: 96px; height: 96px; color: #b9a3ff; filter: drop-shadow(0 0 10px #8a5cff); animation: cel-gira 2.4s ease-in-out infinite; }
 @keyframes cel-gira { 0%, 25% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
 body.movel .aviso { font-size: 12px; padding: 6px 12px; max-width: 60vw; }
