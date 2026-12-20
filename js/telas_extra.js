@@ -201,6 +201,7 @@
     Q.cometa.dur = Q.missao.cometa || 1;
     Q.proxGuard = Q.missao.tipo === 'guardiao' ? 350 : 1500;   // missão do Guardião: ele cedo, para a missão ser possível
     for (var i = 0; i < 42; i++) Q.estrelas.push({ x: Math.random(), y: Math.random() * .8, r: .4 + Math.random() * 1.4, f: Math.random() * 6.28, v: .3 + Math.random() * .8 });
+    Q.atual = sorteio();   // 20/12: correção — a linha que define a esfera da vez tinha sido perdida na reescrita; sem ela o modo não rodava (TypeError na 1ª frame)
     var mc = $('.q-missao', t); if (mc) mc.classList.remove('feita', 'perdeu');
     $('.q-fim', t).hidden = true;
     medirQ(); desenharProx(); placar(); atualizarMissao(); desenharHistQ();
