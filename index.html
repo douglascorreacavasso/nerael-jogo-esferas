@@ -292,7 +292,7 @@ body.leve .cg-orbita-luz,body.anim-suave .cg-orbita-luz{display:none}body.leve .
     <p>O Jogo das Esferas é jogado com o celular deitado (na horizontal).</p>
     <button id="bt-girar">Tela cheia na horizontal</button>
     <p class="vire-ou">— ou —</p>
-    <a id="bt-baixar-vire" href="jogo-das-esferas.apk" download>⬇ Instalar o jogo no celular</a>
+    <button id="bt-baixar-vire" class="instalar" type="button">⬇ Instalar o jogo no celular</button>
     <div id="vire-ios" hidden><p><b>No iPhone:</b> o jogo não tem APK — abra pelo Safari, toque em <b>Compartilhar</b> ▸ <b>“Adicionar à Tela de Início”</b> e ele instala como aplicativo, em tela cheia e deitado.</p></div>
   </div>
 </div>
@@ -323,7 +323,7 @@ body.leve .cg-orbita-luz,body.anim-suave .cg-orbita-luz{display:none}body.leve .
   var ua = navigator.userAgent || '';
   var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
   var bt = document.getElementById('bt-baixar-vire'), bx = document.getElementById('vire-ios');
-  if (bt && !ios) bt.href = URL_APK;                 // Android/Windows/tablet: baixa o instalador
+  if (bt && !ios) bt.addEventListener('click', function () { location.href = URL_APK; });                 // Android/Windows/tablet: baixa o instalador
   else if (bt && ios) {                              // iPhone/iPad: esconde o botão do APK e mostra o caminho do Safari
     bt.style.display = 'none';
     var ou = bt.previousElementSibling; if (ou && ou.classList && ou.classList.contains('vire-ou')) ou.style.display = 'none';
