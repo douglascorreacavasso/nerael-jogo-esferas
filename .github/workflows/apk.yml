@@ -1,0 +1,83 @@
+# APK do Jogo das Esferas — compilado AUTOMATICAMENTE pelo GitHub a cada mudança no jogo (20/12/2026).
+# Por quê: o APK antigo era compilado à mão e copiado para o repositório; mais de uma vez o arquivo servido
+# era um build velho (com o bug do Modo Queda). Agora o APK sai sempre do código atual do main, é conferido
+# por dentro (tela deitada, Modo Queda v3, assinatura) e publicado numa Release. O botão "Instalar o jogo
+# no celular" baixa de releases/latest/download/jogo-das-esferas.apk — sempre o mais novo.
+name: APK do Jogo das Esferas
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'css/**'
+      - 'js/**'
+      - 'dados/**'
+      - 'img/**'
+      - 'telas/**'
+      - 'sw.js'
+      - 'manifest.webmanifest'
+      - 'android-app/**'
+      - '.github/workflows/apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Montar o projeto Android (Capacitor 7)
+        run: bash android-app/montar.sh ${{ github.run_number }}
+
+      - name: Compilar o APK (release, assinatura fixa)
+        working-directory: _apk/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk ../jogo-das-esferas.apk
+          ls -la ../jogo-das-esferas.apk
+
+      - name: Conferir o APK por dentro
+        run: |
+          set -e
+          APK=_apk/jogo-das-esferas.apk
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BT/apksigner" verify --print-certs "$APK" | head -3
+          "$BT/aapt2" dump xmltree "$APK" --file AndroidManifest.xml | grep -q 'screenOrientation.*=6' && echo "tela travada deitada: OK"
+          unzip -p "$APK" assets/public/js/telas_extra.js | grep -q "Modo Queda v3" && echo "Modo Queda v3 dentro do APK: OK"
+          unzip -p "$APK" assets/public/js/telas_extra.js | grep -q "Q.atual = sorteio()" && echo "correção Q.atual: OK"
+          unzip -p "$APK" assets/public/sw.js | grep -q "NO_APP" && echo "service worker desligado no app: OK"
+          diff <(unzip -p "$APK" assets/public/js/telas_extra.js) js/telas_extra.js && echo "telas_extra.js idêntico ao main: OK"
+          sha256sum "$APK"
+
+      - name: Publicar na Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-1.18.${{ github.run_number }}
+          name: Jogo das Esferas 1.18.${{ github.run_number }} (APK)
+          make_latest: true
+          body: |
+            APK compilado automaticamente do commit ${{ github.sha }}.
+            Instalar: baixe o jogo-das-esferas.apk no celular Android e abra (aceite "instalar apps desconhecidos").
+            Link fixo do mais novo: https://github.com/${{ github.repository }}/releases/latest/download/jogo-das-esferas.apk
+          files: _apk/jogo-das-esferas.apk

@@ -32,7 +32,7 @@ body.leve .cg-orbita-luz,body.anim-suave .cg-orbita-luz{display:none}body.leve .
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/jogo.css?v=6">
+<link rel="stylesheet" href="css/jogo.css?v=7">
 <link rel="stylesheet" href="css/placas.css">
 </head>
 <body class="tema-escuro">
@@ -271,17 +271,31 @@ body.leve .cg-orbita-luz,body.anim-suave .cg-orbita-luz{display:none}body.leve .
     <div class="ex-painel vidro"><div class="hist-linha"></div><div class="hist-trilho"></div><p class="arv-dica">Da primeira descoberta (à esquerda) à mais recente. Toque numa esfera para ver a árvore da receita dela.</p></div>
   </section>
   <section id="t-queda" class="tela extra" aria-label="Modo Queda">
+    <!-- 20/12/2026 · Modo Queda v3: layout da concept art aprovada (modo-queda-conceito.png) -->
     <div class="ex-fundo" aria-hidden="true"></div>
-    <div class="ex-cab"><button class="icobtn" data-voltar-extra aria-label="Voltar">←</button><h1 class="neon-tit">Modo Queda</h1>
-      <div class="q-placar vidro"><span>Pontos <b class="q-pts">0</b></span><span>Recorde <b class="q-rec">0</b></span></div></div>
-    <div class="q-lado vidro"><div class="tt">Próxima</div><div class="q-prox"></div>
-      <p>Toque ou clique no pote para soltar a esfera. Duas <b>iguais</b> que se tocam se juntam e <b>evoluem</b> para a faixa seguinte (mesma regra do Evoluir).</p>
-      <p class="pq">Modo à parte: não mexe nas suas descobertas nem no seu XP.</p><button class="btn ouro q-de-novo">↻ Recomeçar</button>
-      <div class="q-hist"><div class="tt">Suas partidas</div><ol></ol></div></div>
-    <div class="q-pote"><canvas id="queda-canvas" aria-label="Pote do Modo Queda"></canvas>
-      <div class="q-missao vidro" hidden role="status"><small>Missão da partida</small><b></b><div class="q-mis-barra"><i></i></div></div>
-      <div class="q-energia"><span>Energia Pulso</span><div class="q-en-barra"><i></i></div><button class="q-en-btn" aria-label="Disparar o Pulso: encha a barra juntando esferas e toque para empurrar a pilha">⚡</button></div>
-      <div class="q-fim vidro" hidden><h2>Fim de jogo</h2><b></b><small></small><button class="btn azul-cheio">Jogar de novo</button></div></div>
+    <canvas class="q-ceu q-ceu-fundo" aria-hidden="true"></canvas><canvas class="q-ceu q-ceu-anim" aria-hidden="true"></canvas>
+    <div class="q-palco">
+      <div class="q-missao q-card" role="status"><i class="q-com" aria-hidden="true"></i><div><small>Missão da partida</small><b></b><div class="q-mis-barra"><i></i></div></div></div>
+      <div class="q-energia q-card"><span>Energia<br>Pulso</span><div class="q-en-barra"><i></i></div>
+        <button class="q-en-btn" type="button" aria-label="Disparar o Pulso: encha a barra juntando esferas e toque para empurrar a pilha"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M3 26h9l4-9 6 20 6-26 5 15h12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <div class="q-prox" aria-live="polite"><b>Próxima</b><i class="q-seta" aria-hidden="true"></i><canvas class="q-prox-cv" aria-label="Esfera da vez"></canvas></div>
+      <div class="q-pote"><div class="q-base" aria-hidden="true"></div><div class="q-corpo"><canvas id="queda-canvas" aria-label="Pote do Modo Queda: toque para soltar a esfera"></canvas></div><div class="q-boca" aria-hidden="true"></div></div>
+      <div class="q-placar q-card"><div class="q-pl-t">Pontos <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 36l-3-22 11 9 10-15 10 15 11-9-3 22z" fill="currentColor" opacity=".55"/></svg></div><b class="q-pts">0</b><hr><div class="q-pl-t q-pl-r">Recorde</div><b class="q-rec">0</b></div>
+      <div class="q-poderes">
+        <button class="q-pod roxo" type="button" data-pod="ima" title="Ímã: junta na hora o par igual mais próximo" aria-label="Poder Ímã"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="24" r="7" fill="currentColor"/><path d="M24 2v7M24 39v7M2 24h7M39 24h7" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><i>3</i></button>
+        <button class="q-pod azul" type="button" data-pod="gelo" title="Gelo do Tempo: 8 s de queda lenta e sem perigo na linha" aria-label="Poder Gelo do Tempo"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="currentColor" stroke-width="3.6" stroke-linecap="round" fill="none"><path d="M24 4v40M6.7 14l34.6 20M6.7 34l34.6-20"/><path d="M18 8l6 5 6-5M18 40l6-5 6 5M7 21l7-2-2-7M41 27l-7 2 2 7M7 27l7 2-2 7M41 21l-7-2 2-7"/></g></svg><i>2</i></button>
+        <button class="q-pod ouro" type="button" data-pod="nova" title="Supernova: explode o topo da pilha" aria-label="Poder Supernova"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2l5 14 14-5-9 12 12 9-15 1 2 15-9-12-9 12 2-15-15-1 12-9-9-12 14 5z" fill="currentColor"/><circle cx="24" cy="24" r="6" fill="#fff"/></svg><i>3</i></button>
+      </div>
+      <button class="q-engr q-card" type="button" aria-label="Menu e pausa do Modo Queda"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 3h8l1.4 6.1 4.3 1.8 5.3-3.4 5.7 5.7-3.4 5.3 1.8 4.3L49 24v0l-6.1 1.4-1.8 4.3 3.4 5.3-5.7 5.7-5.3-3.4-4.3 1.8L28 45h-8l-1.4-6.1-4.3-1.8-5.3 3.4-5.7-5.7 3.4-5.3-1.8-4.3L-1 24l6.1-1.4 1.8-4.3-3.4-5.3 5.7-5.7 5.3 3.4 4.3-1.8z" transform="translate(.5 0) scale(.96)" fill="currentColor"/><circle cx="24" cy="24" r="7.5" fill="#0d0b2a"/></svg></button>
+      <div class="q-fim q-card" hidden><h2>Fim de jogo</h2><b></b><small></small><div class="q-fim-bts"><button class="btn azul-cheio q-jogar" type="button">Jogar de novo</button><button class="btn" type="button" data-voltar-extra>Sair</button></div></div>
+      <div class="q-menu" hidden><div class="q-menu-c q-card">
+        <h2>Modo Queda</h2>
+        <div class="q-menu-bts"><button class="btn azul-cheio q-continuar" type="button">▶ Continuar</button><button class="btn ouro q-de-novo" type="button">↻ Recomeçar</button><button class="btn" type="button" data-voltar-extra>← Sair do modo</button></div>
+        <p class="q-regras">Toque no pote para soltar a esfera. Duas <b>iguais</b> que se tocam se juntam e <b>evoluem</b>. Cada junção empurra as vizinhas (reação em cadeia) e enche a <b>Energia Pulso</b>. O <b>Guardião</b> não se junta: quebre a coroa juntando esferas encostadas nele. O <b>gelo</b> destrava com uma junção ao lado. Poderes: <b>Ímã</b> junta o par mais próximo · <b>Gelo do Tempo</b> 8 s sem perigo · <b>Supernova</b> explode o topo. Modo à parte: não mexe nas suas descobertas nem no XP.</p>
+        <div class="q-hist"><div class="tt">Suas partidas</div><ol></ol></div>
+        <small class="q-ver"></small>
+      </div></div>
+    </div>
   </section>
 
 </main>
@@ -319,7 +333,7 @@ body.leve .cg-orbita-luz,body.anim-suave .cg-orbita-luz{display:none}body.leve .
   /* 20/12 (pedido do doug): no aviso de "vire o celular", oferecer também INSTALAR o jogo.
      Android (e outros) baixam o APK direto; iPhone não instala APK, então recebe as instruções
      de "Adicionar à Tela de Início". Ajuste URL_APK para o endereço do APK no seu site. */
-  var URL_APK = 'https://douglascorreacavasso.github.io/nerael-jogo-esferas/jogo-das-esferas.apk';
+  var URL_APK = 'https://github.com/douglascorreacavasso/nerael-jogo-esferas/releases/latest/download/jogo-das-esferas.apk';   // 20/12: sempre o APK mais novo, compilado pelo GitHub Actions
   var ua = navigator.userAgent || '';
   var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
   var bt = document.getElementById('bt-baixar-vire'), bx = document.getElementById('vire-ios');

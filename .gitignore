@@ -28,3 +28,5 @@ archives/
 Thumbs.db
 desktop.ini
 # --- fim do bloco ---
+_apk/
+node_modules/

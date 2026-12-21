@@ -892,7 +892,17 @@
     }).catch(function (e) {
       progresso((Number($('#carga-barra').parentElement.getAttribute('aria-valuenow')) || 0) / 100, 'Não consegui carregar o catálogo (' + e.message + '). Abra pelo INICIAR_PC.bat ou por um servidor.');
     });
-    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
+    /* 20/12/2026: no APLICATIVO (APK, Capacitor em https://localhost) os arquivos já vêm dentro do app — o service worker só
+       atrapalhava: servia a cópia velha guardada (e reinstalar por cima mantém os dados do app). Lá ele é removido e o cache
+       apagado; se havia um, recarrega uma vez para abrir já com os arquivos novos. Na web continua (jogar offline). */
+    var noApp = !!window.Capacitor || (location.protocol === 'https:' && location.hostname === 'localhost' && !location.port);
+    if ('serviceWorker' in navigator && noApp) {
+      navigator.serviceWorker.getRegistrations().then(function (rs) {
+        var tinha = rs.length; rs.forEach(function (r) { r.unregister(); });
+        var limpar = window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }) : Promise.resolve();
+        limpar.then(function () { if (tinha && !sessionStorage.getItem('nerael_sw_limpo')) { sessionStorage.setItem('nerael_sw_limpo', '1'); location.reload(); } });
+      }).catch(function () {});
+    } else if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
   }
 
   /* ganchos para os testes automáticos (bancada de ataque / estresse) */
