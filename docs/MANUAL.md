@@ -14,12 +14,12 @@
 
 ## 3. Bancada (o começo)
 1. Toque numa das **3 primárias** (Vermelho, Azul, Amarelo): uma cópia vai para a **fila**.
-2. A fila mostra o que vai ser juntado, na ordem. Toque num espaço cheio para tirar.
-3. Toque em **Fundir**: as cores se juntam e nasce uma cor nova (ex.: Vermelho + Azul = Roxo Puro).
+2. A fila mostra o que vai ser juntado, na ordem. **Não tem limite** (21/12/2026): ela rola para o lado e sempre sobra um espaço "+". Toque num espaço cheio para tirar.
+3. Toque em **Fundir**: as cores se juntam numa cor do catálogo (ex.: Vermelho + Azul = Roxo Puro). **Só vale se a proporção da fila for uma receita do catálogo de cores** — fora disso o jogo diz que não é válida e mostra a receita mais perto (ex.: Azul + Branco 1:1 não existe; 11 Azul + 9 Branco = Azul Branco 4, 55/45). Cores com a mesma receita se separam pela **ordem** da fila.
 4. **Segredo:** as 3 primárias juntas, de uma vez, liberam o **Branco e o Preto** (só uma vez). Daí em diante o jogo usa o tabuleiro.
 
 ## 4. Resultado
-Mostra a esfera nova, o selo (**CANÔNICO** = existe no catálogo do Nerael; **NOVA DESCOBERTA** = não existe), o nome, a faixa
+Mostra a esfera nova, o selo (**CANÔNICO** = existe no catálogo do Nerael; **MONTAGEM LIVRE** = Evoluir numa sequência que o catálogo não reconhece — o nome junta as palavras das peças na ordem e pode não ter lógica; **NOVA DESCOBERTA** = itens antigos de antes de 21/12), o nome, a faixa
 (01 a 30), os pulsos, as esferas usadas e como ela foi formada. **Fazer nova combinação** volta; **Explorar catálogo** abre o catálogo.
 - **20/12/2026:** um selo diz o **tipo de combinação**: ✳ **FUSÃO** (as cores se juntam numa só) ou ▲ **EVOLUÇÃO** (sobe para a faixa seguinte).
 - Logo abaixo do nome, a linha **"Pulso da esfera"** mostra, conforme o catálogo, o pulso da esfera nova (ex.: Roxo Puro → Aplicação) e, no texto, o que ela faz e de que fusão nasceu. Cada componente usado também mostra o pulso dele.

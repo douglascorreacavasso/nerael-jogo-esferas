@@ -284,3 +284,11 @@ body.placas.tela-inicio .pl-inicio-queda { display: flex; }
 /* 21/12/2026: no tabuleiro o canvas do mapa (#tab-canvas) cobria os ícones do topo — Dica, Como jogar, Configurações,
    Histórico e o antigo atalho do Modo Queda não respondiam ao toque. Os botões ficam sempre acima do mapa. */
 .hot.ico-hot, .hot.pl-pilula-queda { z-index: 6; }
+
+/* 21/12/2026 (doug): fila sem limite — faixa que rola para o lado, com o número da posição em cada esfera */
+.pl-fila-rolo { display: flex; align-items: center; gap: calc(var(--p) * 16); overflow-x: auto; overflow-y: hidden; padding: 0 calc(var(--p) * 6);
+  scrollbar-width: thin; scrollbar-color: rgba(190, 160, 255, .6) transparent; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.pl-fila-rolo > .pl-slot { position: relative !important; flex: none; width: calc(var(--p) * 84); height: calc(var(--p) * 76); left: auto; top: auto; }
+.pl-fila-rolo-vidro > .pl-slot { width: calc(var(--p) * 100); height: calc(var(--p) * 78); }
+.pl-slot-n { position: absolute; right: calc(var(--p) * 4); bottom: calc(var(--p) * 2); font-size: calc(var(--p) * 15); font-weight: 800; color: #fff; text-shadow: 0 0 calc(var(--p) * 4) #000; pointer-events: none; }
+.hot.pl-fila-rolo, .pl-fila-rolo { z-index: 6; }

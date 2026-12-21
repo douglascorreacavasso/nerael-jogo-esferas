@@ -44,7 +44,7 @@
   function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
 
   /* ---------------- estado ---------------- */
-  var CFG_PADRAO = { tema: 'escuro', sons: true, volSons: 80, musica: false, volMusica: 60, anim: 'normal', texto: 100, suaves: false, leve: 'auto', ordemCopias: 'nao' };
+  var CFG_PADRAO = { tema: 'escuro', sons: true, volSons: 80, musica: false, volMusica: 60, anim: 'normal', texto: 100, suaves: false, leve: 'auto', ordemCopias: 'sim' };   // 21/12: ligada por padrão (a ordem da fila decide)
   var estado = novoEstado();
   function novoEstado() {
     return { versao: VERSAO, desbloqueado: false, descobertos: {}, receitas: {}, ordem: [], xp: 0, nivel: 1, xpNivel: 0, sequencia: 0,
@@ -87,12 +87,16 @@
     if (['escuro', 'claro'].indexOf(e.config.tema) < 0) e.config.tema = 'escuro';
     if (['suave', 'normal', 'intensa'].indexOf(e.config.anim) < 0) e.config.anim = 'normal';
     if (['auto', 'sim', 'nao'].indexOf(e.config.leve) < 0) e.config.leve = 'auto';
-    if (['sim', 'nao'].indexOf(e.config.ordemCopias) < 0) e.config.ordemCopias = 'nao';
+    if (['sim', 'nao'].indexOf(e.config.ordemCopias) < 0) e.config.ordemCopias = 'sim';
+    /* 21/12 (doug: "se eu trocar de ordem as esferas, é um programa totalmente diferente"): a regra da ordem passa a vir
+       ligada — uma única vez também para quem já tinha jogo salvo com ela desligada; depois vale o que o jogador escolher */
+    if (!c.ordem2112) e.config.ordemCopias = 'sim';
+    e.config.ordem2112 = 1;
     if (e.config.texto < 80 || e.config.texto > 140) e.config.texto = 100;
     var es = obj.est || {};
     Object.keys(e.est).forEach(function (k) { e.est[k] = Math.max(0, Math.floor(+es[k]) || 0); });
     e.ordem = Array.isArray(obj.ordem) ? Array.from(new Set(obj.ordem.filter(function (id) { return Object.prototype.hasOwnProperty.call(e.descobertos, id); }))) : [];
-    e.fila = Array.isArray(obj.fila) ? obj.fila.filter(function (id) { return e.descobertos[id]; }).slice(0, A.MAX_FILA) : [];
+    e.fila = Array.isArray(obj.fila) ? obj.fila.filter(function (id) { return e.descobertos[id]; }).slice(0, 500) : [];   // 21/12: sem limite de jogo (500 só protege o salvamento)
     return e;
   }
   var salvarT = null;
@@ -364,18 +368,16 @@
   }
 
   /* ----- fila (a mesma fila para bancada e tabuleiro) ----- */
-  function maxFila() { return telaAtual === 'bancada' ? 7 : 5; }
+  function maxFila() { return telaAtual === 'bancada' ? 7 : 5; }   // 21/12: só o nº MÍNIMO de espaços desenhados — a fila não tem limite
   function porNaFila(id) {
     S.destravar();
     if (!item(id)) return;
-    if (estado.fila.length >= maxFila()) { aviso('A fila está cheia (' + maxFila() + '). Toque num espaço para tirar um item.', 'ruim'); S.tocar('erro'); return; }
     estado.fila.push(id); S.tocar('por'); salvar(); renderFila();
   }
   function tirarDaFila(i) { estado.fila.splice(i, 1); S.tocar('tirar'); salvar(); renderFila(); }
   function itensFila() { return estado.fila.map(item).filter(Boolean); }
   function renderFila() {
-    var alvo = telaAtual === 'bancada' ? $('#fila-bancada') : $('#fila-tab'), n = maxFila();
-    if (estado.fila.length > n) estado.fila.length = n;
+    var alvo = telaAtual === 'bancada' ? $('#fila-bancada') : $('#fila-tab'), n = Math.max(maxFila(), estado.fila.length + 1);
     if (!alvo) return;
     alvo.innerHTML = '';
     for (var i = 0; i < n; i++) {
@@ -521,7 +523,7 @@
     esferaEm($('#res-esf'), it, retrato ? 11 : 9.6, { orbitas: 3, v4: true });
     var selo = $('#res-selo');
     selo.className = 'selo' + (r.canonico ? '' : ' novo');
-    selo.textContent = r.canonico ? (r.porCor ? '✦ CANÔNICO · PELA COR' : '✦ CANÔNICO') : '✦ NOVA DESCOBERTA';
+    selo.textContent = r.canonico ? (r.porCor ? '✦ CANÔNICO · PELA COR' : '✦ CANÔNICO') : r.livre ? '✦ MONTAGEM LIVRE' : '✦ NOVA DESCOBERTA';
     $('#res-nome').textContent = it.nome;
     $('#res-niv').textContent = String(it.nivel).padStart(2, '0');
     $('#res-simb').innerHTML = window.Simbolos.svg(it.nivel);
@@ -699,7 +701,7 @@
       '<dl class="kv"><dt>Código / Valor:</dt><dd>' + esc(it.id) + ' · ' + motor.codNivel(it.nivel) + '</dd><dt>Composição:</dt><dd>' + esc(composicao(it)) + '</dd>' +
       '<dt>Descrição:</dt><dd>' + esc(it.desc || it.nucleo || '—') + (it.copias > 1 ? ' (' + it.copias.toLocaleString('pt-BR') + ' cópias no catálogo)' : '') + '</dd>' +
       '<dt>Cor:</dt><dd><span class="cor"><i style="background:' + it.tela + '"></i>' + esc(it.hex) + '<u style="background:linear-gradient(90deg,' + it.tela + ',transparent)"></u></span></dd>' +
-      '<dt>Tipo:</dt><dd>' + (it.tipo === 'novo' ? 'Nova descoberta (não existe no catálogo do Nerael)' : 'Canônico (catálogo do Nerael)') + '</dd></dl>' +
+      '<dt>Tipo:</dt><dd>' + (it.tipo === 'novo' ? (String(it.id).indexOf('LIVRE-') === 0 ? 'Montagem livre (sequência que o catálogo do Nerael não reconhece — pode não ter lógica)' : 'Nova descoberta (não existe no catálogo do Nerael)') : 'Canônico (catálogo do Nerael)') + '</dd></dl>' +
       '<div><b class="txt">Nós relacionados:</b><div class="rel" id="catd-rel"></div></div>' +
       '<div class="catd-acoes"><button class="btn roxo" id="catd-arv">🌳 Árvore da receita</button><button class="btn azul" id="catd-hist">🕘 Histórico</button></div>';
     esferaEm($('#catd-esf'), it, retrato ? 7 : 5.4, { v4: true, orbitas: 2 });

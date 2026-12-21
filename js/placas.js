@@ -156,9 +156,13 @@
     nivel(c);
     esf($('.pl-res-esf', c), it, 150, q, { orbitas: 3, v4: true });
     var selo = $('.pl-selo', c); selo.className = 'pl-selo' + (R.r.canonico ? '' : ' novo');
-    selo.textContent = R.r.canonico ? '✦ CANÔNICO' : '✦ NOVA DESCOBERTA';
+    selo.textContent = R.r.canonico ? '✦ CANÔNICO' : R.r.livre ? '✦ MONTAGEM LIVRE' : '✦ NOVA DESCOBERTA';
     $('.pl-ganho', c).textContent = '+' + R.pts.toLocaleString('pt-BR') + ' XP';
-    $('.pl-res-nome', c).textContent = it.nome;
+    var rn = $('.pl-res-nome', c); rn.textContent = it.nome; rn.title = it.nome;
+    /* 21/12: nome longo (ex.: montagem livre "Referência → Expansão → Aplicação") diminui a fonte em vez de cortar */
+    var tam = 46; rn.style.whiteSpace = ''; rn.style.fontSize = 'calc(var(--p) * 46)';
+    while (tam > 22 && rn.scrollWidth > rn.clientWidth + 1) { tam -= 2; rn.style.fontSize = 'calc(var(--p) * ' + tam + ')'; }
+    if (rn.scrollWidth > rn.clientWidth + 1) rn.style.whiteSpace = 'normal';     // muito longo: quebra em duas linhas
     $('.pl-linha1 .sb', c).innerHTML = window.Simbolos.svg(it.nivel);
     $('.pl-linha1 .n', c).textContent = String(it.nivel).padStart(2, '0');
     $('.pl-linha1 .t b', c).textContent = M.nomeNivel(it.nivel);
@@ -220,9 +224,8 @@
     pilulaQueda(c, [697, 55, 905, 105]);
     var fila = el(c, 'div', 'pl-fila-vidro', [40, 790, 1632, 922]);
     fila.innerHTML = '<span class="tit">∞ Fila de combinação</span>';
-    for (var k = 0; k < 7; k++) {
-      (function (i) { var s = hot(c, 'Espaço ' + (i + 1) + ' da fila', [80 + i * 118, 830, 80 + i * 118 + 100, 905], function () { if (J.estado().fila[i]) J.tirarDaFila(i); }, 'pl-slot pl-slot-vidro'); s.dataset.i = i; })(k);
-    }
+    // 21/12 (doug): a fila NÃO tem limite — os espaços rolam para o lado e sempre sobra um "+" no fim
+    var rolo = el(c, 'div', 'pl-fila-rolo pl-fila-rolo-vidro', [70, 822, 1236, 914]); rolo.dataset.min = 7; rolo.dataset.cls = 'pl-slot pl-slot-vidro';
     var f = hot(c, 'Fundir', [1250, 830, 1600, 905], function () { clicar('#bt-fundir-b'); }, 'pl-acao pl-fundir pl-fundir-vidro');
     f.innerHTML = '<span>⚛ Fundir ›</span>';
     el(c, 'div', 'pl-salvo', [1250, 924, 1632, 941], '☁ Descobertas são salvas automaticamente');
@@ -246,13 +249,23 @@
     });
     var bt = $('.pl-fundir', c); bt.classList.toggle('off', !J.motor().podeFundir(J.itensFila()));
   };
-  function filaSlots(q, c, raio) {
-    var f = J.estado().fila;
-    c.querySelectorAll('.pl-slot').forEach(function (s) {
-      var id = f[+s.dataset.i], it = id && J.item(id);
-      s.classList.toggle('cheio', !!it);
-      s.innerHTML = it ? E.html(it, raio * px(q), { leve: true }) : '';
-    });
+  function filaSlots(q, c, raio) {   // 21/12: fila sem limite — refaz os espaços só quando a fila muda
+    var f = J.estado().fila, rolo = $('.pl-fila-rolo', c); if (!rolo) return;
+    var chave = f.join(',') + '|' + px(q); if (rolo._chave === chave) return;
+    var cresceu = f.length > (rolo._n || 0); rolo._chave = chave; rolo._n = f.length;
+    var n = Math.max(+rolo.dataset.min || 5, f.length + 1); rolo.innerHTML = '';
+    for (var i = 0; i < n; i++) (function (k) {
+      var id = f[k], it = id && J.item(id), s = document.createElement('button');
+      s.type = 'button'; s.className = 'hot ' + rolo.dataset.cls + (it ? ' cheio' : '');
+      s.setAttribute('aria-label', it ? 'Tirar ' + it.nome + ' da fila (posição ' + (k + 1) + ')' : 'Espaço ' + (k + 1) + ' da fila');
+      s.title = it ? (k + 1) + ' · ' + it.nome : 'Toque numa esfera para colocar aqui';
+      if (it) s.innerHTML = E.html(it, raio * px(q), { leve: true }) + '<span class="pl-slot-n">' + (k + 1) + '</span>';
+      s.addEventListener('click', function (e) { e.stopPropagation(); if (J.estado().fila[k]) J.tirarDaFila(k); });
+      rolo.appendChild(s);
+    })(i);
+    var tot = rolo.parentNode && rolo.parentNode.querySelector('.pl-fila-vidro .tit');
+    if (tot) tot.textContent = '∞ Fila de combinação' + (f.length ? ' · ' + f.length + (f.length === 1 ? ' item' : ' itens') : '');
+    if (cresceu) rolo.scrollLeft = rolo.scrollWidth;      // o item novo aparece
   }
 
   /* ---------- tabuleiro ---------- */
@@ -284,7 +297,7 @@
     a.innerHTML = '<button type="button">＋ Pôr na fila</button><button type="button">Ver no catálogo</button>';
     a.children[0].addEventListener('click', function () { var s = J.selTab(); if (s) J.porNaFila(s); });
     a.children[1].addEventListener('click', function () { clicar('#det-cat'); });
-    [[428, 513], [535, 620], [640, 726], [746, 832], [852, 938]].forEach(function (x, i) { var s = hot(c, 'Espaço ' + (i + 1) + ' da fila', [x[0], 806, x[1], 886], function () { if (J.estado().fila[i]) J.tirarDaFila(i); }, 'pl-slot'); s.dataset.i = i; });
+    var rolo = el(c, 'div', 'pl-fila-rolo', [424, 800, 942, 892]); rolo.dataset.min = 5; rolo.dataset.cls = 'pl-slot';   // 21/12: fila sem limite (rola)
     hot(c, 'Fundir', [988, 800, 1297, 890], function () { clicar('#bt-fundir'); }, 'pl-acao pl-fundir');
     hot(c, 'Evoluir', [1322, 800, 1636, 890], function () { clicar('#bt-evoluir'); }, 'pl-acao pl-evoluir');
     el(c, 'div', 'pl-dica', [282, 80, 900, 130]).hidden = true;
@@ -298,7 +311,7 @@
     if (it) {
       esf($('.pl-det-esf', c), it, 50, q, { v4: true, orbitas: 2 });
       $('.pl-det-nome b', c).textContent = it.nome;
-      $('.pl-det-nome small', c).textContent = M.codNivel(it.nivel) + ' · ' + M.nomeNivel(it.nivel) + (it.tipo === 'novo' ? ' · NOVA DESCOBERTA' : ' · ' + it.id);
+      $('.pl-det-nome small', c).textContent = M.codNivel(it.nivel) + ' · ' + M.nomeNivel(it.nivel) + (it.tipo === 'novo' ? (String(it.id).indexOf('LIVRE-') === 0 ? ' · MONTAGEM LIVRE' : ' · NOVA DESCOBERTA') : ' · ' + it.id);
       var v = c.querySelectorAll('.pl-v');
       v[0].textContent = String(it.pulso).replace('.', ',') + ' Hz';
       v[1].textContent = M.vetorTexto(it.vetor);

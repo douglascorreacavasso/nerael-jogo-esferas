@@ -3,15 +3,16 @@
  * Regras (mensagem do doug, 16/11/2026, e catálogo real do Nerael):
  *  - Nível 1 (N01 Núcleo Atômico) = os 1.000 átomos de cor do catálogo. O jogo começa só com as 3 primárias
  *    (Vermelho VRM-00, Azul AZL-00, Amarelo AML-00).
- *  - FUNDIR: só itens do nível 1, todos na fila. Junta as cores pela álgebra do catálogo: procura o átomo cujos pais
- *    são exatamente as cores da fila; entre vários, o de proporção mais próxima. Se o catálogo não tem, nasce uma cor
- *    nova (mistura ponderada das forças RGB = álgebra por força numérica) e aparece como NOVA DESCOBERTA.
+ *  - FILA SEM LIMITE (21/12/2026, doug): o limite não é o tamanho da fila, é o catálogo de cores e a lógica.
+ *  - FUNDIR: só itens do nível 1. VALE SÓ DENTRO DO CATÁLOGO DE CORES: a fila tem que bater com a receita de um átomo
+ *    (mesmos pais e a mesma proporção, tolerância TOL_RECEITA), ou ser a mesma cor por força (vetor) / geometria.
+ *    Fora disso a mistura NÃO É VÁLIDA (erro com a receita mais perto como dica) — não arredonda para a cor parecida
+ *    e não inventa cor nova. Cores com receita idêntica (cópias) se separam pela ORDEM da fila (regra ligada por padrão).
  *    As 3 primárias juntas de uma vez (qualquer ordem) desbloqueiam Branco e Preto (uma única vez).
  *  - Com qualquer item da faixa 2 para cima na fila, FUNDIR fica desligado e só EVOLUIR vale.
- *  - EVOLUIR: aceita itens de várias faixas; o resultado é sempre a faixa seguinte à maior da fila
- *    (faixa k = cápsula com ≥1 item de k−1 + quaisquer inferiores; a ordem muda a lógica). Máximo N30.
- *    O resultado é um item do catálogo daquela faixa (CANÔNICO) ou, quando a receita cai fora do catálogo,
- *    uma NOVA DESCOBERTA.
+ *  - EVOLUIR: aceita itens de várias faixas; o resultado é a faixa seguinte à maior da fila (máximo N30). Monta na
+ *    ORDEM EXATA: só é item do catálogo se existir receita registrada nessa ordem; senão é MONTAGEM LIVRE (nome = as
+ *    palavras das peças em ordem; avisa que pode não ter lógica). Nunca sorteia um item do catálogo.
  *  - Número matemático: cada cor-base é um número primo; cada fusão é o produto dos números dos pais
  *    (fatoração única: dá para decompor de volta, como pede o contrato bidirecional da álgebra das cores).
  *  - Cor matemática: vetor (Vermelho, Amarelo, Azul) das primárias que formam o item, + branco/preto.
@@ -29,7 +30,10 @@
   var BASE_HZ = { 'VRM-00': 14.1, 'AML-00': 10.5, 'AZL-00': 7.83, 'BRC-00': 40.0, 'PRT-00': 2.5 };
   var PRIMOS_EXTRA = [13, 17, 19, 23, 29, 31, 37, 41, 43, 47];
   var MAX_NIVEL = 30;
-  var MAX_FILA = 7;
+  /* 21/12/2026 (doug): a fila NÃO tem limite — "a gente está programando ali". O limite é o catálogo de cores
+     (FUNDIR só vale dentro das receitas) e a lógica de desenvolvimento (EVOLUIR monta na ordem exata). */
+  var MAX_FILA = Infinity;
+  var TOL_RECEITA = 0.04;    // soma das diferenças de proporção aceita para dizer que a fila É aquela receita (ex.: 6:1 ≈ 85/15)
   /* da faixa 2 em diante o produto dos números cresceria sem fim (milhares de dígitos): guarda o produto
      módulo o primo de Mersenne 2^61-1 (impressão digital algébrica, sempre com no máximo 19 dígitos) */
   var MOD_N = typeof BigInt === 'function' ? BigInt('2305843009213693951') : 0;
@@ -175,6 +179,9 @@
     };
   };
 
+  function receitaTexto(m, a) {      // "60% Azul Puro + 40% Branco Puro"
+    return (a.pais || []).map(function (p, i) { return Math.round((((a.prop && a.prop[i]) || 1 / a.pais.length)) * 100) + '% ' + ((m.atomos[p] || {}).nome || p); }).join(' + ');
+  }
   function contar(ids) {
     var c = {};
     ids.forEach(function (x) { c[x] = (c[x] || 0) + 1; });
@@ -188,12 +195,12 @@
 
   /* pode fundir? (todos nível 1, pelo menos 2) */
   Motor.prototype.podeFundir = function (itens) {
-    if (!Array.isArray(itens) || itens.length < 2 || itens.length > MAX_FILA) return false;
+    if (!Array.isArray(itens) || itens.length < 2) return false;
     for (var i = 0; i < itens.length; i++) if (!itens[i] || itens[i].nivel !== 1) return false;
     return true;
   };
   Motor.prototype.podeEvoluir = function (itens) {
-    if (!Array.isArray(itens) || itens.length < 2 || itens.length > MAX_FILA) return false;
+    if (!Array.isArray(itens) || itens.length < 2) return false;
     var mx = 0;
     for (var i = 0; i < itens.length; i++) {
       if (!itens[i] || !(itens[i].nivel >= 1)) return false;
@@ -216,16 +223,21 @@
          (ex.: Ocre-Roxo Aberto, Amplo, Difuso… todas "1:1"), desempata pela GEOMETRIA DA COR: a cor do catálogo
          mais perto da mistura que a fila faz. Assim mais Branco na fila dá o grau mais claro, e todas ficam alcançáveis (25/11). */
       var mist = hexRgb(misturar(unicos.map(function (k) { return (itens.filter(function (x) { return x.id === k; })[0] || {}).hex; }), unicos.map(function (k) { return c[k]; })));
-      var melhor = null, md = 1e9;
+      var melhor = null, md = 1e9, perto = null, dPerto = 1e9;
       cands.forEach(function (a) {
         var d = 0;
         a.pais.forEach(function (p, i) { d += Math.abs(((a.prop && a.prop[i]) || 1 / a.pais.length) - (c[p] || 0) / total); });
+        if (d < dPerto) { dPerto = d; perto = a; }
+        if (d > TOL_RECEITA) return;      // 21/12: proporção fora da receita NÃO vira a cor mais parecida (era arredondamento)
         var ac = hexRgb(a.hex), dc = Math.sqrt(Math.pow(ac[0] - mist[0], 2) + Math.pow(ac[1] - mist[1], 2) + Math.pow(ac[2] - mist[2], 2)) / 442;
         var exata = d < 0.02;      // a fila bate exatamente com a proporção da receita: a cor "pura" do catálogo vence (Vermelho + Azul = Roxo Puro)
         var pref = (exata && /puro/i.test(a.nome || '') ? -0.01 : 0) + (/FORTE|CONSOLIDADO/.test(a.status || '') ? -0.0001 : 0);
         var s = Math.round(d * 50) / 50 + dc * 0.019 + pref;      // proporção em degraus de 0,02; a cor decide dentro do degrau
         if (s < md) { md = s; melhor = a; }
       });
+      if (!melhor) var sugestao = perto;   // proporção fora da receita: ainda tenta a equivalência pela força (abaixo)
+    }
+    if (melhor) {
       /* 01/12 (opcional, desligado por padrão: decisão do doug pendente): "a ORDEM da fila escolhe entre cópias de receita".
          Cores do catálogo com os mesmos pais e a mesma proporção (67 delas) não têm como ser separadas pela mistura; com
          this.ordemCopias ligado, a fila na ordem da receita dá a de sempre, e cada outra ordem dá uma das cópias. */
@@ -279,11 +291,16 @@
       if (dd < dmin) { dmin = dd; perto = sid; }
     }
     if (perto) return { item: this.itemAtomo(perto), canonico: true, assinatura: assinatura, porCor: true };
+    var pv = this.porVetor(v, c);
+    if (pv) return { item: this.itemAtomo(pv), canonico: true, assinatura: assinatura, porForca: true };
+    /* 21/12 (doug): fora das receitas do catálogo de cores a mistura NÃO é válida — antes nascia uma "cor nova".
+       (O bloco antigo de cor nova fica abaixo, desligado, para histórico.) */
+    return { erro: 'Essa mistura (' + unicos.map(function (k) { return c[k] + '× ' + ((self.atomos[k] || {}).nome || k); }).join(' + ') +
+      ') não existe no catálogo de cores do Nerael: não é válida.' + (sugestao ? ' Com essas cores, a receita mais perto é ' + (sugestao.nome || sugestao.id) +
+      ' (' + receitaTexto(this, sugestao) + ').' : ''), foraDoCatalogo: true, sugestao: sugestao ? sugestao.id : null, assinatura: assinatura };
     /* álgebra por FORÇA NUMÉRICA (25/11): a fila não bate com os pais de nenhuma receita, mas a mistura das forças
        (quanto de Vermelho, Amarelo, Azul, Branco e Preto ela tem) pode ser exatamente uma cor do catálogo.
        Ex.: Vermelho Branco 2 (85/15) + Vermelho = 92,5/7,5 → Vermelho Branco 1 (95/5). Tolerância: 0,06 no total. */
-    var pv = this.porVetor(v, c);
-    if (pv) return { item: this.itemAtomo(pv), canonico: true, assinatura: assinatura, porForca: true };
     while (h.length < 8) h = '0' + h;
     return {
       canonico: false, assinatura: assinatura,
@@ -310,7 +327,7 @@
     var s = 0, x = CHAVES_V.map(function (k) { s += v[k] || 0; return v[k] || 0; });
     if (s <= 0) return null;
     x = x.map(function (q) { return q / s; });
-    var melhor = null, md = 0.0601;
+    var melhor = null, md = TOL_RECEITA + 0.0001;
     for (var i = 0; i < this._vets.length; i++) {
       var e = this._vets[i]; if (naFila && e[0] in naFila) continue;
       var d = 0; for (var j = 0; j < 5; j++) d += Math.abs(e[1][j] - x[j]);
@@ -328,18 +345,39 @@
     return nome + tom + ' ' + (itens.length) + 'x';
   }
 
-  /* EVOLUIR: devolve {item, canonico, assinatura} ou {erro} */
+  /* EVOLUIR (21/12/2026, a pedido do doug): monta na ORDEM EXATA da fila, sem sortear nem "arredondar".
+     Antes: um hash da fila escolhia uma posição qualquer da lista do catálogo da faixa seguinte — o resultado não tinha
+     relação com as cores nem com as peças (ex.: Azul + Branco + Roxo virava um item de "análise de imagem").
+     Agora: (1) se o catálogo tem uma RECEITA registrada exatamente nessa ordem (campo "receita" do item da faixa), é ele;
+     (2) senão é uma MONTAGEM LIVRE: o nome junta as palavras das peças na ordem, e a descrição avisa que o catálogo não
+     reconhece a sequência (pode não ter lógica de programa). Trocar a ordem = outra montagem. Mesma fila = mesmo item. */
+  Motor.prototype.receitaEvolucao = function (nivel, ids) {
+    if (!this._receitasEv) {
+      var mapa = {}, self = this;
+      for (var n = 2; n <= MAX_NIVEL; n++) (self.niveis[n] || []).forEach(function (e) {
+        if (Array.isArray(e.receita) && e.receita.length >= 2) mapa[n + ':' + e.receita.join('>')] = e;
+      });
+      this._receitasEv = mapa;
+    }
+    return this._receitasEv[nivel + ':' + ids.join('>')] || null;
+  };
+  function palavraDe(x) {
+    if (!x) return '?';
+    if (x.nivel === 1) {
+      var n = String(x.nucleo || '').split(/[\/+]/)[0].trim();
+      return n ? cap(n) : String(x.nome || x.id);
+    }
+    var nm = String(x.nome || x.id).replace(/\s*·.*$/, '').replace(/^[^:]*:\s*/, '');
+    return nm.length > 34 ? nm.slice(0, 33) + '…' : nm;
+  }
   Motor.prototype.evoluir = function (itens) {
     if (!this.podeEvoluir(itens)) return { erro: 'Evoluir precisa de pelo menos 2 itens e não passa da faixa 30.' };
     var mx = 0;
     itens.forEach(function (x) { mx = Math.max(mx, x.nivel); });
-    var nivel = mx + 1;
-    var assinatura = 'E' + nivel + ':' + itens.map(function (x) { return x.id; }).join('>');   // a ordem muda a lógica
+    var nivel = mx + 1, ids = itens.map(function (x) { return x.id; });
+    var assinatura = 'E' + nivel + ':' + ids.join('>');   // a ordem muda a lógica
     var h = fnv(assinatura);
-    var lista = this.niveis[nivel] || [];
-    var vagas = lista.length + Math.ceil(lista.length * 0.25) + 1;     // ~80% cai no catálogo, o resto é novo
-    var slot = h % vagas;
-    var pesos = itens.map(function (_, i) { return Math.pow(0.8, i); });
+    var pesos = itens.map(function (_, i) { return Math.pow(0.8, i); });   // a 1ª peça pesa mais: a ordem muda a cor
     var hex = misturar(itens.map(function (x) { return x.hex; }), pesos);
     var v = { 'VRM-00': 0, 'AML-00': 0, 'AZL-00': 0, 'BRC-00': 0, 'PRT-00': 0 }, tp = 0, num = BigInt(1), pul = 0;
     var nucleos = [];
@@ -354,22 +392,24 @@
     var hs = (h >>> 0).toString(16).toUpperCase();
     while (hs.length < 8) hs = '0' + hs;
     var base = {
-      nivel: nivel, hex: hex, tela: corTela(hex), comps: itens.map(function (x) { return x.id; }),
+      nivel: nivel, hex: hex, tela: corTela(hex), comps: ids.slice(),
       numero: num.toString(), vetor: v, pulso: Math.round((pul / tp) * Math.pow(1.0594631, nivel - 1) * 100) / 100,
       nucleo: nucleos.slice(0, 2).join(' + ').toUpperCase()
     };
-    if (slot < lista.length) {
-      var c = lista[slot];
+    var c = this.receitaEvolucao(nivel, ids);
+    if (c) {
       base.id = c.id; base.nome = c.nome; base.tipo = 'canonico'; base.desc = c.desc || ''; base.cat = c.cat || '';
       base.copias = c.copias || 1; base.orig = c.orig || c.nome;
-      return { item: base, canonico: true, assinatura: assinatura };
+      return { item: base, canonico: true, assinatura: assinatura, porReceita: true };
     }
-    base.id = 'NOVO-' + this.codNivel(nivel) + '-' + hs + '-' + fnv('evolucao:' + assinatura).toString(16).padStart(8, '0').toUpperCase();
-    base.tipo = 'novo';
-    base.nome = this.nomeNivel(nivel) + ' ' + (nucleos[0] ? 'de ' + cap(nucleos[0]) : '') + (nucleos[1] ? ' e ' + cap(nucleos[1]) : '') + ' ·' + hs;
-    base.desc = 'Criação nova: não existe no catálogo do Nerael. ' + this.nomeNivel(nivel) + ' formada por ' +
-      itens.length + ' peças em ordem (' + itens.map(function (x) { return x.nome; }).join(' → ') + ').';
-    return { item: base, canonico: false, assinatura: assinatura };
+    var palavras = itens.map(palavraDe), nome = palavras.join(' → ');
+    if (nome.length > 90) nome = nome.slice(0, 89) + '…';
+    base.id = 'LIVRE-' + this.codNivel(nivel) + '-' + hs + '-' + fnv('livre:' + assinatura).toString(16).padStart(8, '0').toUpperCase();
+    base.tipo = 'novo'; base.livre = true;
+    base.nome = nome;     // a faixa (ex.: Habilidade Primária) já aparece ao lado do nome em todas as telas
+    base.desc = 'Montagem livre, na ordem exata: ' + itens.map(function (x) { return String(x.nome || x.id).replace(/\s*·.*$/, ''); }).join(' → ') +
+      '. O catálogo do Nerael não reconhece esta sequência, então o nome só junta as palavras das peças — pode não ter lógica de programa. Trocar a ordem gera outra montagem.';
+    return { item: base, canonico: false, livre: true, assinatura: assinatura };
   };
   function cap(t) { t = String(t || '').toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); }
 
