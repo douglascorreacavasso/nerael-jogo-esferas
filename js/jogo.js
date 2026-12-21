@@ -251,6 +251,7 @@
     var el = $('#t-' + nome);
     el.classList.add('ativa'); el.scrollTop = 0;
     telaAtual = nome;
+    if (nome !== 'inicio') marcarHistorico();     // 21/12: o voltar do celular passa a voltar telas (ligarVoltarDoAparelho)
     document.body.className = document.body.className.replace(/tela-\S+/g, '').trim() + ' tela-' + nome;
     if (nome === 'inicio') renderInicio();
     if (nome === 'como') renderComo();
@@ -266,9 +267,26 @@
   function fundoPlaca() { }     // 30/11 (doug): a cópia borrada da tela atrás dela saiu; as sobras ficam numa cor lisa (css/placas.css)
   function voltar() {
     var t = pilha.pop();
-    if (!t || t === telaAtual) t = estado.desbloqueado ? 'tabuleiro' : 'inicio';
+    while (t && t === telaAtual) t = pilha.pop();
+    // 21/12: sem histórico, o jogo (bancada/tabuleiro) volta ao INÍCIO — antes voltava para ele mesmo e prendia o jogador
+    if (!t) t = (telaAtual === 'tabuleiro' || telaAtual === 'bancada' || telaAtual === 'inicio') ? 'inicio' : (estado.desbloqueado ? 'tabuleiro' : 'bancada');
     mostrar(t, true);
   }
+  /* 21/12 (doug): botão VOLTAR do celular — no APK o Android só volta se a página tiver histórico; sem ele, FECHAVA o app.
+     Agora cada saída do início cria uma entrada de histórico: o voltar do aparelho volta uma tela do jogo, e só no início
+     ele sai do app (comportamento normal do Android). No Modo Queda, o 1º voltar abre a pausa; o 2º sai do modo. */
+  function ligarVoltarDoAparelho() {
+    try {
+      history.replaceState({ esferas: 'base' }, '');
+      addEventListener('popstate', function () {
+        if (telaAtual === 'inicio') return;                               // já no início: deixa o Android fechar no próximo
+        if (telaAtual === 'queda' && window.TelasExtra && TelasExtra.voltarQueda && TelasExtra.voltarQueda()) { marcarHistorico(); return; }
+        voltar();
+        if (telaAtual !== 'inicio') marcarHistorico();
+      });
+    } catch (e) { }
+  }
+  function marcarHistorico() { try { if (!history.state || history.state.esferas !== 'jogo') history.pushState({ esferas: 'jogo' }, ''); } catch (e) { } }
   function jogar() { mostrar(estado.desbloqueado ? 'tabuleiro' : 'bancada'); }
 
   function esferaEm(alvo, it, raioRem, op) {
@@ -888,6 +906,7 @@
         $('#carregando').style.transition = 'opacity .4s'; $('#carregando').style.opacity = '0';
         setTimeout(function () { $('#carregando').remove(); }, 420);
         mostrar('inicio', true);
+        ligarVoltarDoAparelho();
       }, Math.max(0, 700 - (Date.now() - tCarga))); });   // a esfera gira pelo menos um instante
     }).catch(function (e) {
       progresso((Number($('#carga-barra').parentElement.getAttribute('aria-valuenow')) || 0) / 100, 'Não consegui carregar o catálogo (' + e.message + '). Abra pelo INICIAR_PC.bat ou por um servidor.');

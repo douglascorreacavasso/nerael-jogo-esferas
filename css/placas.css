@@ -274,3 +274,13 @@ body.tema-claro .pl-seg[data-cfg=tema] button:not(.ativo) { background: rgba(255
 .pl-inicio-queda .ic { display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 .6em #fff; }
 .pl-inicio-queda:hover, .pl-inicio-queda:focus-visible { filter: brightness(1.15); box-shadow: 0 0 1.2em #c58bff, 0 0 2.8em rgba(168, 85, 255, .75); outline: none; }
 body.placas.tela-inicio .pl-inicio-queda { display: flex; }
+
+/* 21/12/2026 (doug): botão com nome para o Modo Queda na bancada e no tabuleiro (antes só um "⬇" sem nome) */
+.pl-pilula-queda { display: flex; align-items: center; justify-content: center; gap: calc(var(--p) * 10); border-radius: calc(var(--p) * 30);
+  background: linear-gradient(90deg, #6a2cff, #b23bff 55%, #ff4fb8); border: calc(var(--p) * 2) solid rgba(255, 255, 255, .75);
+  box-shadow: 0 0 calc(var(--p) * 14) rgba(190, 90, 255, .75); color: #fff; font-weight: 800; font-size: calc(var(--p) * 22); letter-spacing: .02em; white-space: nowrap; }
+.pl-pilula-queda .ic { display: grid; place-items: center; width: calc(var(--p) * 30); height: calc(var(--p) * 30); border-radius: 50%; border: calc(var(--p) * 2) solid #fff; font-size: calc(var(--p) * 18); }
+.pl-pilula-queda:active { transform: scale(.96); }
+/* 21/12/2026: no tabuleiro o canvas do mapa (#tab-canvas) cobria os ícones do topo — Dica, Como jogar, Configurações,
+   Histórico e o antigo atalho do Modo Queda não respondiam ao toque. Os botões ficam sempre acima do mapa. */
+.hot.ico-hot, .hot.pl-pilula-queda { z-index: 6; }

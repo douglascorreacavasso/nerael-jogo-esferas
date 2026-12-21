@@ -8,7 +8,7 @@
 var VERSAO = 'esferas-v1.18.0-queda-v3';
 var NO_APP = self.location.protocol === 'https:' && self.location.hostname === 'localhost' && !self.location.port;
 var ARQUIVOS = ['./', 'index.html', 'css/jogo.css', 'js/algebra.js', 'js/desempenho.js', 'js/simbolos.js', 'js/modelo_esferas.js', 'js/esfera.js', 'js/esfera3d.js', 'js/sons.js', 'js/aprendizado.js', 'js/tabuleiro.js', 'js/placas.js', 'dados/estrelas_placas.js', 'js/telas_extra.js', 'js/jogo.js', 'js/teste_celular.js', 'css/placas.css',
-  'dados/catalogo.json', 'manifest.webmanifest', 'img/icone.svg', 'img/portal_exato.webp', 'img/portal_trilho.webp', 'img/portal_plasma.webp'];
+  'dados/catalogo.json', 'manifest.webmanifest', 'img/icone.svg', 'img/icone-192.png', 'img/icone-512.png', 'img/portal_exato.webp', 'img/portal_trilho.webp', 'img/portal_plasma.webp'];
 self.addEventListener('install', function (e) {
   if (NO_APP) { self.skipWaiting(); return; }
   e.waitUntil(caches.open(VERSAO).then(function (c) { return c.addAll(ARQUIVOS); }).catch(function () {}).then(function () { return self.skipWaiting(); }));

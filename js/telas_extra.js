@@ -748,6 +748,14 @@
     },
     abrirArvore: abrirArvore,
     queda: function () { return Q; },
+    /* 21/12: voltar do celular dentro do Modo Queda — jogando, abre a pausa (true = tratado);
+       com a pausa ou o fim de jogo na tela, devolve false e o jogo sai do modo */
+    voltarQueda: function () {
+      var m = document.querySelector('#t-queda .q-menu');
+      if (Q && !Q.fim && !Q.parar && m && m.hidden) { abrirMenuQ(); return true; }
+      if (m) m.hidden = true; if (Q) { Q.pausa = false; Q.parar = true; }
+      return false;
+    },
     dadosQueda: lerQ
   };
 })();

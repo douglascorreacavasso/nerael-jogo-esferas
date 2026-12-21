@@ -72,6 +72,10 @@
     var d = document.createElement(tag); d.className = cls; if (ret) d.style.cssText = em.apply(null, ret);
     if (html != null) d.innerHTML = html; camada.appendChild(d); return d;
   }
+  function pilulaQueda(c, ret) {   // 21/12: botão com nome para o Modo Queda (bancada e tabuleiro)
+    var h = hot(c, 'Modo Queda', ret, function () { J.mostrar('queda'); }, 'pl-pilula-queda');
+    h.innerHTML = '<span class="ic" aria-hidden="true">⬇</span><span>Modo Queda</span>'; return h;
+  }
   function px(q) { return q._s || 1; }
   function esf(alvo, it, raioImg, q, op) { op = op || {}; op.leve = J.leve() || op.leve; if (op.orbitas && (J.leve() || J.estado().config.suaves)) op.orbitas = false; alvo.innerHTML = E.html(it, raioImg * px(q), op); }
 
@@ -211,6 +215,9 @@
     el(c, 'div', 'pl-secs', [0, 0, 1672, 790]);
     var ic = hot(c, 'Como jogar', [515, 55, 565, 105], function () { J.mostrar('como'); }, 'ico-hot'); ic.textContent = '?';
     ic = hot(c, 'Configurações', [575, 55, 625, 105], function () { J.mostrar('config'); }, 'ico-hot'); ic.textContent = '⚙';
+    // 21/12 (doug): da bancada não havia como voltar ao início nem abrir o Modo Queda
+    ic = hot(c, 'Início', [635, 55, 685, 105], function () { J.mostrar('inicio'); }, 'ico-hot'); ic.textContent = '⌂';
+    pilulaQueda(c, [697, 55, 905, 105]);
     var fila = el(c, 'div', 'pl-fila-vidro', [40, 790, 1632, 922]);
     fila.innerHTML = '<span class="tit">∞ Fila de combinação</span>';
     for (var k = 0; k < 7; k++) {
@@ -251,9 +258,10 @@
   /* ---------- tabuleiro ---------- */
   MONTA.tabuleiro = function (q, c) {
     hot(c, 'Catálogo', [18, 18, 262, 78], function () { J.mostrar('catalogo'); });
-    [['Dica', '💡', function () { clicar('#bt-dica'); }], ['Como jogar', '?', function () { J.mostrar('como'); }], ['Configurações', '⚙', function () { J.mostrar('config'); }], ['Histórico', '🕘', function () { J.mostrar('historico'); }], ['Modo Queda', '⬇', function () { J.mostrar('queda'); }]].forEach(function (b, i) {
-      var h = hot(c, b[0], [282 + i * 54, 24, 330 + i * 54, 72], b[2], 'ico-hot'); h.textContent = b[1];
+    [['Início', '⌂', function () { J.mostrar('inicio'); }], ['Dica', '💡', function () { clicar('#bt-dica'); }], ['Como jogar', '?', function () { J.mostrar('como'); }], ['Configurações', '⚙', function () { J.mostrar('config'); }], ['Histórico', '🕘', function () { J.mostrar('historico'); }]].forEach(function (b, i) {
+      var h = hot(c, b[0], [278 + i * 54, 24, 326 + i * 54, 72], b[2], 'ico-hot'); h.textContent = b[1];
     });
+    pilulaQueda(c, [24, 486, 262, 540]);   // 21/12 (doug): o "⬇" sem nome ninguém achava
     el(c, 'div', 'pl-nivel', [1082, 24, 1216, 68]);
     el(c, 'div', 'pl-trilho', [1226, 37, 1498, 53], '<i></i>');
     el(c, 'div', 'pl-xp', [1504, 28, 1648, 62]);

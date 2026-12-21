@@ -43,4 +43,18 @@ android {
 }
 ''' % ks.replace('\\', '/')
 gravar(gr, t)
+# 21/12/2026: ícone do NERAEL (3 esferas da tela de carregamento) e tela de abertura no lugar dos padrões do Capacitor
+import shutil
+res_src = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'res'); res_dst = os.path.join(proj, 'app/src/main/res')
+n = 0
+for raiz, _, arqs in os.walk(res_src):
+    for a in arqs:
+        rel = os.path.relpath(os.path.join(raiz, a), res_src); os.makedirs(os.path.dirname(os.path.join(res_dst, rel)), exist_ok=True)
+        shutil.copyfile(os.path.join(raiz, a), os.path.join(res_dst, rel)); n += 1
+if n < 26: sys.exit('ERRO: faltam ícones em android-app/res (achei %d)' % n)
+bgc = os.path.join(res_dst, 'values/ic_launcher_background.xml')
+gravar(bgc, '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#08051C</color>\n</resources>\n')
+t = ler(man)
+if 'android:icon="@mipmap/ic_launcher"' not in t or 'android:roundIcon="@mipmap/ic_launcher_round"' not in t: sys.exit('ERRO: manifesto sem os ícones do app')
+print('ícone NERAEL aplicado (%d arquivos)' % n)
 print('ajustes ok: sensorLandscape, tela cheia, versão 1.18.%d (code %d), assinatura fixa' % (num, 100 + num))
