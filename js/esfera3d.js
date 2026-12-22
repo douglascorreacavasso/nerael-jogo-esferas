@@ -48,7 +48,7 @@
   // ---------- uma esfera
   function montar(el) {
     const cv = el.querySelector('canvas.e4-malha'); if (!cv) return;
-    const ctx = cv.getContext('2d');
+    let ctx = cv.getContext('2d');
     const fonte = el.querySelector('.e4[data-e4]') || el;      // a configuração fica no bloco .e4 dentro do elemento
     let cfg = {}; try { cfg = JSON.parse(fonte.dataset.e4 || '{}'); } catch (e) { cfg = {}; }
     const PARADO = PARADO_G() || !!cfg.parada;
@@ -147,7 +147,7 @@
       if (!mapa || !cfg.mapaForca) return 1; const i = Math.max(0, Math.min(mw - 1, Math.round((x + 1) / 2 * (mw - 1)))), j = Math.max(0, Math.min(mw - 1, Math.round((y + 1) / 2 * (mw - 1))));
       return mapa[(j * mw + i) * 4 + 3] / 255 * 1.6; }
     let w = 0, h = 0, dpr = 1;
-    function medir() { if (cfg.lado) { dpr = 1; w = h = cfg.lado; if (cv.width !== w) { cv.width = w; cv.height = h; } return; } const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); w = Math.max(2, Math.round(r.width * dpr)); h = Math.max(2, Math.round(r.height * dpr)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }
+    function medir() { if (cfg.lado) { dpr = 1; w = h = cfg.lado; if (cv.width !== w) { cv.width = w; cv.height = h; } return; } dpr = Math.min(2, devicePixelRatio || 1); w = Math.max(2, Math.round(cv.offsetWidth * dpr)); h = Math.max(2, Math.round(cv.offsetHeight * dpr)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }
     // rotação de Rodrigues em volta do eixo
     function rot(p, ang) { const c = Math.cos(ang), s = Math.sin(ang), d = p[0] * ex[0] + p[1] * ex[1] + p[2] * ex[2];
       const cr = [ex[1] * p[2] - ex[2] * p[1], ex[2] * p[0] - ex[0] * p[2], ex[0] * p[1] - ex[1] * p[0]];
@@ -160,6 +160,7 @@
       const _t0 = performance.now(); quadro0(t); MEDIDA.n++; MEDIDA.ms += performance.now() - _t0;
       if (qk && w > 2) { if (CACHE_QUADRO.size > 400) CACHE_QUADRO.clear(); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(cv, 0, 0); CACHE_QUADRO.set(qk, c); }
     }
+    let FIXA = null, FIXA_K = '';                    // luz da borda, aro e arcos: não giram, então são desenhados uma vez só (22/12)
     function quadro0(t) {
       const R = Math.min(w, h) / 3 * rb;           // o canvas tem 3 raios achados de largura; a esfera de verdade = raio achado × rb
       const cx = w / 2, cy = h / 2;
@@ -245,6 +246,10 @@
       });
       const GOMOS = 72;
       if (cfg.soLuz) { ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; if (el._aoDesenhar) el._aoDesenhar(cv); return; }
+      const fk = w + 'x' + h + '|' + (mapa ? 1 : 0), tela = ctx;
+      if (FIXA && FIXA_K === fk) { ctx.drawImage(FIXA, 0, 0); ctx.globalCompositeOperation = 'source-over'; if (el._aoDesenhar) el._aoDesenhar(cv); return; }
+      FIXA = document.createElement('canvas'); FIXA.width = w; FIXA.height = h; FIXA_K = fk;
+      ctx = FIXA.getContext('2d'); ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'round';      // tudo é soma de luz: somar em separado dá o mesmo resultado
       if (BORDA) {
         // 6') LUZ DA BORDA MEDIDA setor × anel (imagem − corpo): na amarela é vidro quase branco logo dentro do aro, miolo escuro.
         //     Soma exata (rgba(..,1) em 'lighter' soma a cor). 3 fatias por setor, com a cor interpolada entre setores (sem degraus).
@@ -303,7 +308,7 @@
         ctx.lineWidth = Math.max(1.2, 0.045 * R * luz); ctx.strokeStyle = cor(mix(cl, BRANCO, .92), 0.75 + 0.25 * luz); ctx.beginPath(); ctx.arc(cx, cy, R * 0.978, a0, a1); ctx.stroke();
         ctx.shadowBlur = 0;
       }
-      ctx.lineCap = 'round';
+      ctx = tela; ctx.drawImage(FIXA, 0, 0);
       ctx.globalCompositeOperation = 'source-over'; if (el._aoDesenhar) el._aoDesenhar(cv);    }    // ---------- satélites e órbitas
     const co = el.querySelector('canvas.e4-orbitas:not(.e4-orbitas-tras)');
     const coT = el.querySelector('canvas.e4-orbitas-tras');     // atrás do corpo da esfera: a bolinha passa POR BAIXO dela
@@ -330,11 +335,24 @@
       const gh = c2.createRadialGradient(x - rr * .38, y - rr * .42, 0, x - rr * .38, y - rr * .42, rr * .45);   // brilho do vidro no alto
       gh.addColorStop(0, cor(BRANCO, .7 * k)); gh.addColorStop(1, cor(BRANCO, 0)); c2.fillStyle = gh; c2.fillRect(x - rr, y - rr, 2 * rr, 2 * rr);
       c2.restore(); }
+    function bolinha(c2, x, y, rr, lum, corS, corSc, v3) {
+        // bolinha de vidro: miolo mais escuro na cor, aro claro, brilho pequeno no alto, aura curta em volta
+        const g = c2.createRadialGradient(x - rr * .35, y - rr * .35, 0, x, y, rr);
+        g.addColorStop(0, cor(BRANCO, lum)); g.addColorStop(0.18, cor(corSc, lum)); g.addColorStop(0.5, cor(mix(corS, [0, 0, 0], .35), lum)); g.addColorStop(0.85, cor(corS, lum)); g.addColorStop(1, cor(corSc, lum));
+        c2.shadowColor = cor(corS, 0.9 * lum); c2.shadowBlur = rr * 1.6;
+        c2.fillStyle = g; c2.beginPath(); c2.arc(x, y, rr, 0, 7); c2.fill(); c2.shadowBlur = 0;
+        c2.strokeStyle = cor(mix(corSc, BRANCO, .5), 0.85 * lum); c2.lineWidth = Math.max(0.6, rr * 0.1); c2.stroke();
+        if (v3) {   // (jogo, 01/12) bolinha no estilo das esferinhas da página de abertura do doug: aro branco nítido + halo na cor
+          const hg = c2.createRadialGradient(x, y, rr * 0.9, x, y, rr * 2.1);
+          hg.addColorStop(0, cor(corSc, 0.55 * lum)); hg.addColorStop(0.35, cor(corS, 0.25 * lum)); hg.addColorStop(1, cor(corS, 0));
+          c2.save(); c2.globalCompositeOperation = 'lighter'; c2.fillStyle = hg; c2.beginPath(); c2.arc(x, y, rr * 2.1, 0, 7); c2.fill(); c2.restore();
+          c2.strokeStyle = cor(BRANCO, 0.92 * lum); c2.lineWidth = Math.max(0.8, rr * 0.16); c2.beginPath(); c2.arc(x, y, rr * 0.94, 0, 7); c2.stroke(); }
+    }
     const orbitas = cfg.orbitas || [];
     let ow = 0, oh = 0;
-    function quadroOrbitas(t) {
-      if (!co) return; const r = co.getBoundingClientRect(); const d = Math.min(2, devicePixelRatio || 1);
-      ow = Math.max(2, Math.round(r.width * d)); oh = Math.max(2, Math.round(r.height * d)); if (co.width !== ow || co.height !== oh) { co.width = ow; co.height = oh; }
+    function quadroOrbitas(t, soLinhas) {
+      if (!co) return; const d = Math.min(2, devicePixelRatio || 1);
+      ow = Math.max(2, Math.round(co.offsetWidth * d)); oh = Math.max(2, Math.round(co.offsetHeight * d)); if (co.width !== ow || co.height !== oh) { co.width = ow; co.height = oh; }
       const c2 = co.getContext('2d'); c2.clearRect(0, 0, ow, oh);
       let cT = null; if (coT) { if (coT.width !== ow || coT.height !== oh) { coT.width = ow; coT.height = oh; } cT = coT.getContext('2d'); cT.clearRect(0, 0, ow, oh); }
       const esc = cfg.escalaOrbita || 9;            // o canvas das órbitas tem 300% da caixa (3 raios) = 9 raios achados de largura (era 5: satélites saíam 1,8× longe)
@@ -357,6 +375,7 @@
             if (atras) { primeiro = true; continue; }
             if (primeiro) { c2.moveTo(p[0], p[1]); primeiro = false; } else c2.lineTo(p[0], p[1]); }
           c2.strokeStyle = cor(corSc, 0.55); c2.shadowColor = cor(corS, 0.9); c2.shadowBlur = c2.lineWidth * 3; c2.stroke(); c2.shadowBlur = 0; });
+        if (soLinhas) return;                          // as bolinhas andam por animação (orbitasLeves)
         // satélite percorrendo a órbita inteira; some atrás da esfera grande
         const dur = (o.dur || 12) * 1000, sentido = (o.sentido || 1) * (cfg.sentido || 1);
         const q = PARADO || cfg.parada ? (o.fase || 0) * Math.PI / 180 : ((o.fase || 0) * Math.PI / 180) + sentido * (t / dur) * 2 * Math.PI;
@@ -386,27 +405,60 @@
         if (atras) return;
         const prof = 0.75 + 0.25 * Math.max(0, p[2]);     // mais longe = um pouco menor/escuro
         const rr = rs * prof, lum = (o.lum || 1) * prof;
-        // bolinha de vidro: miolo mais escuro na cor, aro claro, brilho pequeno no alto, aura curta em volta
-        const g = c2.createRadialGradient(p[0] - rr * .35, p[1] - rr * .35, 0, p[0], p[1], rr);
-        g.addColorStop(0, cor(BRANCO, lum)); g.addColorStop(0.18, cor(corSc, lum)); g.addColorStop(0.5, cor(mix(corS, [0, 0, 0], .35), lum)); g.addColorStop(0.85, cor(corS, lum)); g.addColorStop(1, cor(corSc, lum));
-        c2.shadowColor = cor(corS, 0.9 * lum); c2.shadowBlur = rr * 1.6;
-        c2.fillStyle = g; c2.beginPath(); c2.arc(p[0], p[1], rr, 0, 7); c2.fill(); c2.shadowBlur = 0;
-        c2.strokeStyle = cor(mix(corSc, BRANCO, .5), 0.85 * lum); c2.lineWidth = Math.max(0.6, rr * 0.1); c2.stroke();
-        if (o.v3) {   // (jogo, 01/12) bolinha no estilo das esferinhas da página de abertura do doug: aro branco nítido + halo na cor
-          const hg = c2.createRadialGradient(p[0], p[1], rr * 0.9, p[0], p[1], rr * 2.1);
-          hg.addColorStop(0, cor(corSc, 0.55 * lum)); hg.addColorStop(0.35, cor(corS, 0.25 * lum)); hg.addColorStop(1, cor(corS, 0));
-          c2.save(); c2.globalCompositeOperation = 'lighter'; c2.fillStyle = hg; c2.beginPath(); c2.arc(p[0], p[1], rr * 2.1, 0, 7); c2.fill(); c2.restore();
-          c2.strokeStyle = cor(BRANCO, 0.92 * lum); c2.lineWidth = Math.max(0.8, rr * 0.16); c2.beginPath(); c2.arc(p[0], p[1], rr * 0.94, 0, 7); c2.stroke(); }
+        bolinha(c2, p[0], p[1], rr, lum, corS, corSc, o.v3);
       });
     }
-    let ultimo = 0;
+    /* 22/12/2026 (doug: "transformar o efeito em animação"): ÓRBITAS LEVES. Antes, dois canvas com 9 raios de largura eram
+       apagados e redesenhados ~30 vezes por segundo em cada esfera, e era isso que travava o celular. Agora cada bolinha é
+       desenhada UMA vez, num canvas pequeno, e quem a move é uma animação de transform/opacity, que a placa de vídeo faz
+       sem redesenhar nada. O caminho, o tempo, o tamanho e a hora de sumir atrás da esfera são os mesmos de antes. */
+    const LEVES = !!co && !PARADO && !cfg.parada && orbitas.length > 0 && !orbitas.some(o => o.luz) && !!co.animate;
+    let camadas = [], larguraFeita = 0;
+    function orbitasLeves() {
+      const lw = co.offsetWidth; if (!lw || lw === larguraFeita) return;
+      larguraFeita = lw; camadas.forEach(c => c.remove()); camadas = [];
+      quadroOrbitas(0, true);                          // linhas das órbitas: um desenho só
+      const d = Math.min(2, devicePixelRatio || 1), Rach = lw / (cfg.escalaOrbita || 9), Resf = Rach * rb, meio = lw / 2;
+      const nova = (atras) => { const c = document.createElement('div'); c.className = 'e4-orbitas e4-satelites' + (atras ? ' e4-orbitas-tras' : ''); co.parentNode.insertBefore(c, co.nextSibling); camadas.push(c); return c; };
+      const frente = nova(false); let tras = null;
+      orbitas.forEach((o) => {
+        const a = o.a * Rach, b = o.b * Rach, ang = o.ang * Math.PI / 180, ca = Math.cos(ang), sa = Math.sin(ang), fz = Math.sqrt(Math.max(0, 1 - (b / a) * (b / a)));
+        const corS = o.cor || corP, corSc = mix(corS, BRANCO, .55), rr = Math.max(2 / d, (o.r || 0.04) * Rach);
+        const lado = Math.ceil(rr * 6.4), px = Math.max(4, Math.round(lado * d));
+        const dur = (o.dur || 12) * 1000, sentido = (o.sentido || 1) * (cfg.sentido || 1), N = 72;
+        const desenho = () => { const c = document.createElement('canvas'); c.width = c.height = px; c.style.cssText = `position:absolute;left:0;top:0;width:${lado}px;height:${lado}px`;
+          const g = c.getContext('2d'); if (o.mini) miniEsfera(g, px / 2, px / 2, rr * d, corS, 1, 0.4); else bolinha(g, px / 2, px / 2, rr * d, o.lum || 1, corS, corSc, o.v3); return c; };
+        const mover = (el2, deTras) => { const ks = [];
+          for (let i = 0; i <= N; i++) {
+            const q = (o.fase || 0) * Math.PI / 180 + sentido * i / N * 2 * Math.PI, x0 = a * Math.cos(q), y0 = b * Math.sin(q), z = Math.sin(q) * fz;
+            const x = x0 * ca - y0 * sa, y = x0 * sa + y0 * ca; let esc, op;
+            if (o.mini) { esc = 0.8 + 0.2 * z; op = (z < 0) === deTras ? (0.75 + 0.25 * Math.max(0, z)) * (deTras ? 0.9 : 1) : 0; }
+            else { esc = 0.75 + 0.25 * Math.max(0, z); op = z < 0 && Math.hypot(x, y) < Resf * 1.02 ? 0 : esc; }
+            ks.push({ offset: i / N, transform: `translate(${(meio + x - lado / 2).toFixed(2)}px,${(meio + y - lado / 2).toFixed(2)}px) scale(${esc.toFixed(3)})`, opacity: op.toFixed(3) }); }
+          const an = el2.animate(ks, { duration: dur, iterations: Infinity, easing: 'linear' }); an.startTime = 0; };   // startTime 0: mesma posição que o desenho antigo teria neste instante
+        const c1 = desenho(); frente.appendChild(c1); mover(c1, false);
+        if (o.mini) { if (!tras) tras = nova(true); const c3 = desenho(); tras.appendChild(c3); mover(c3, true); }
+      });
+    }
+    /* RITMO DA MALHA: a esfera dá uma volta em ~90 s. Desenhar mais de uma vez por ponto de tela andado não aparece,
+       então o intervalo sai do tamanho da esfera (~8 desenhos por segundo no celular, em vez de 30). */
+    function intervalo() {
+      const c = document.body.classList, porSeg = Math.max(6, Math.min(24, Math.min(w, h) / 3 * rb * Math.abs(vel)));
+      return (c.contains('perf-fraco') ? 2 : 1) * 1000 / porSeg; }
+    let ultimo = -1e9 + (sem % 7) * 40, ultimoOrb = 0;
     function loop(t) {
       if (!el.isConnected) return;                       // a esfera saiu da tela: para
-      if (document.visibilityState !== 'hidden' && t - ultimo > 30 && cv.offsetParent !== null) { ultimo = t; quadro(t); quadroOrbitas(t); }   // ~30 quadros/s; esfera de tela escondida não desenha (jogo, 30/11)
+      if (document.visibilityState !== 'hidden' && t - ultimo > intervalo() && cv.offsetParent !== null) {   // esfera de tela escondida não desenha (jogo, 30/11)
+        if (!(ultimo > 0 && document.body.classList.contains('perf-critico'))) { ultimo = t; quadro(t); } }
+      if (!LEVES && orbitas.length && t - ultimoOrb > 30 && cv.offsetParent !== null && document.visibilityState !== 'hidden') { ultimoOrb = t; quadroOrbitas(t); }   // órbita com rastro de luz (Branco e Preto) segue no desenho antigo
       if (!PARADO) requestAnimationFrame(loop);
     }
-    requestAnimationFrame(function (t) { quadro(t); quadroOrbitas(t); if (!PARADO) requestAnimationFrame(loop); });
-    const aoMudar = () => { if (!el.isConnected) { removeEventListener('resize', aoMudar); return; } medir(); quadro(performance.now()); quadroOrbitas(performance.now()); };
+    if (co && !orbitas.length) { co.style.display = 'none'; if (coT) coT.style.display = 'none'; }     // sem órbita: dois canvas vazios a menos por esfera
+    else if (LEVES && coT) coT.style.display = 'none';
+    const orbitar = (t) => { if (co && !orbitas.length) return; if (LEVES) orbitasLeves(); else quadroOrbitas(t); };
+    requestAnimationFrame(function (t) { quadro(t); orbitar(t); if (!PARADO) requestAnimationFrame(loop); });
+    if (LEVES && window.ResizeObserver) new ResizeObserver(() => { if (el.isConnected) orbitasLeves(); }).observe(co);   // tela que estava escondida ou mudou de tamanho
+    const aoMudar = () => { if (!el.isConnected) { removeEventListener('resize', aoMudar); return; } medir(); quadro(performance.now()); orbitar(performance.now()); };
     addEventListener('resize', aoMudar);
   }
   /* sprite (tabuleiro): a mesma esfera desenhada uma vez fora da tela, num canvas de lado fixo (3 raios achados);

@@ -535,22 +535,22 @@ body.retrato .bp { font-size: 5rem; } body.retrato .bp .e { font-size: 3rem; mar
 .cfg[style*="36a8ff"] .lin-cfg small { display: none; }  /* Dados e Catálogo: só os botões, para caber sem rolar */
 
 /* ---------- celular: sempre na horizontal ---------- */
-#vire { display: none; position: fixed; inset: 0; z-index: 60; place-items: center; text-align: center; padding: 24px; font-family: var(--fonte);
+/* 22/12 (doug): desenho e textos GRANDES de novo. O tamanho vem da tela (vw/vh), não do rem: com o celular em pé 1rem vale
+   uns 4 px, e era por isso que tudo ficava minúsculo. --v = 1% da largura, com teto pela altura para nada ficar cortado. */
+#vire { --v: min(1vw, .5vh); display: none; position: fixed; inset: 0; z-index: 60; place-items: center; text-align: center; padding: calc(var(--v) * 4); font-family: var(--fonte); overflow: auto;
   background: radial-gradient(ellipse at 50% 40%, #2a1880, #050824 75%); color: #fff; }
+@supports (height: 1svh) { #vire { --v: min(1vw, .5svh); } }
 body.vire #vire { display: grid; }
 body.vire #palco, body.vire #avisos { visibility: hidden; }
-#vire h2 { font-family: var(--fonte-tit); letter-spacing: .12em; text-transform: uppercase; font-size: calc(2.4rem * var(--tx)); margin: 1.2rem 0 .7rem; text-shadow: 0 0 14px #9a6bff; }
-#vire p { margin: 0 auto 1.4rem; max-width: 34rem; opacity: .9; font-size: calc(1.35rem * var(--tx)); line-height: 1.45; }
-#vire button { padding: 1.1rem 2rem; border-radius: 2.4rem; border: 2px solid #ff2e6e; color: #fff; font-size: calc(1.25rem * var(--tx)); font-weight: 700;
+#vire h2 { font-family: var(--fonte-tit); letter-spacing: .04em; text-transform: uppercase; font-size: calc(var(--v) * 12.5); line-height: 1.05; margin: calc(var(--v) * 2) 0 calc(var(--v) * 3); text-shadow: 0 0 14px #9a6bff; }
+#vire p { margin: 0 auto calc(var(--v) * 5); max-width: calc(var(--v) * 92); font-size: calc(var(--v) * 7); line-height: 1.25; }
+#vire button { width: calc(var(--v) * 88); padding: calc(var(--v) * 3.4) calc(var(--v) * 3); border-radius: calc(var(--v) * 9); border: 2px solid #ff2e6e; color: #fff; font-size: calc(var(--v) * 5.6); line-height: 1.15; font-weight: 700;
   background: linear-gradient(180deg, #7a0f3a, #2a0820); box-shadow: 0 0 14px #ff2e6e; }
-/* 20/12: botão de instalar no aviso "vire o celular" — Android baixa o APK; iPhone vê as instruções do Safari
-   20/12 (2ª correção, doug: "texto de baixar mega pequeno no celular"): o bloco inteiro agora usa a mesma
-   escala rem do jogo (var(--tx)) — nada de pixels fixos no aviso. */
-#vire .vire-ou { margin: 1.2rem auto .8rem; opacity: .6; font-size: calc(1.1rem * var(--tx)); letter-spacing: .2em; }
-#vire button#bt-baixar-vire { padding: 1.2rem 2.4rem; border-radius: 2.6rem; color: #fff;
-  font-size: calc(1.4rem * var(--tx)); font-weight: 700; border: 2px solid #3ddc84; background: linear-gradient(180deg, #0f5c34, #07271a); box-shadow: 0 0 14px #3ddc84; }
-#vire #vire-ios { margin-top: 1rem; } #vire #vire-ios p { font-size: calc(1.2rem * var(--tx)); margin-bottom: 0; max-width: 32rem; }
-.cel-gira { width: 96px; height: 96px; color: #b9a3ff; filter: drop-shadow(0 0 10px #8a5cff); animation: cel-gira 2.4s ease-in-out infinite; }
+#vire .vire-ou { margin: calc(var(--v) * 1.6) auto; opacity: .7; font-size: calc(var(--v) * 4.4); letter-spacing: .2em; }
+#vire button#bt-baixar-vire { border-color: #3ddc84; background: linear-gradient(180deg, #0f5c34, #07271a); box-shadow: 0 0 14px #3ddc84; }
+#vire #vire-ios { margin-top: calc(var(--v) * 4); } #vire #vire-ios p { font-size: calc(var(--v) * 5); margin-bottom: 0; }
+.cel-gira { width: calc(var(--v) * 84); height: calc(var(--v) * 84); color: #b9a3ff; animation: cel-gira 2.4s ease-in-out infinite; }
+#vire:has(#vire-ios:not([hidden])) .cel-gira { width: calc(var(--v) * 66); height: calc(var(--v) * 66); }   /* iPhone tem mais texto */
 @keyframes cel-gira { 0%, 25% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
 body.movel .aviso { font-size: 12px; padding: 6px 12px; max-width: 60vw; }
 body.movel #avisos { top: 1vh; gap: 4px; }
@@ -588,7 +588,8 @@ body.leve .esf-v4-caixa > .esf-v4, body.anim-nenhuma .esf-v4-caixa > .esf-v4, bo
 .esf-v4 .e4-simb { color: var(--t, #fff); filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 14px var(--c)); animation: e4-simb-brilho var(--pd, 3.6s) ease-in-out infinite; }
 .esf-v4 .e4-simb .simb { stroke-width: 4.2; }
 .esf-v4 .e4-simb .simb .ch, .esf-v4 .e4-simb .simb circle.ch { fill: #fff; stroke: #fff; filter: drop-shadow(0 0 4px #fff); }
-@keyframes e4-simb-brilho { 0%, 100% { opacity: .92; } 50% { opacity: 1; filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px var(--c)) drop-shadow(0 0 20px var(--c)); } }
+/* 22/12: o brilho pulsa só pela transparência; mudar o filtro a cada quadro obrigava o celular a redesenhar */
+@keyframes e4-simb-brilho { 0%, 100% { opacity: .82; } 50% { opacity: 1; } }
 body.leve .esf-v4 .e4-simb, body.anim-nenhuma .esf-v4 .e4-simb { animation: none; }
 /* órbita leve das esferas paradas (cartões, fila): elipse inclinada com duas luzinhas, só CSS */
 .esf-v4 .e4-orbcss { position: absolute; left: 50%; top: 50%; width: 92%; height: 92%; transform: translate(-50%, -50%) rotate(var(--oa, -12deg)) scaleY(.3); z-index: 5; pointer-events: none;
@@ -680,8 +681,9 @@ body.tema-claro .bt-guia { background: rgba(255, 255, 255, .85); color: #3a2a8a;
 body.carregando .bt-guia, body.tela-queda .bt-guia { bottom: auto; top: 14px; right: 50%; transform: translateX(50%); }
 .guia-ov { position: fixed; inset: 0; z-index: 90; }
 .guia-foco { position: fixed; border-radius: 16px; box-shadow: 0 0 0 200vmax rgba(5, 4, 22, .58), 0 0 0 3px #ffd36b, 0 0 22px 6px rgba(255, 200, 90, .7);
-  transition: left .35s ease, top .35s ease, width .35s ease, height .35s ease; pointer-events: auto; animation: guia-pulsa 1.6s ease-in-out infinite; }
-@keyframes guia-pulsa { 50% { box-shadow: 0 0 0 200vmax rgba(5, 4, 22, .58), 0 0 0 4px #ffe39b, 0 0 32px 10px rgba(255, 200, 90, .85); } }
+  transition: left .35s ease, top .35s ease, width .35s ease, height .35s ease; pointer-events: auto; }
+.guia-foco::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 4px #ffe39b, 0 0 32px 10px rgba(255, 200, 90, .85); animation: guia-pulsa 1.6s ease-in-out infinite; }   /* 22/12: só o aro pulsa; a sombra que cobre a tela não é mais redesenhada */
+@keyframes guia-pulsa { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 body.tema-claro .guia-foco { box-shadow: 0 0 0 200vmax rgba(60, 50, 120, .35), 0 0 0 3px #c77700, 0 0 22px 6px rgba(255, 170, 60, .6); }
 .guia-balao { position: fixed; padding: 16px 18px 14px; z-index: 2; color: #fff; font-family: "Exo 2", system-ui, sans-serif; transition: left .35s ease, top .35s ease;
   background: rgba(18, 16, 62, .94) !important; border: 1.5px solid rgba(190, 170, 255, .8) !important; box-shadow: 0 0 24px rgba(120, 90, 255, .6) !important; }
@@ -701,7 +703,8 @@ body.tema-claro .guia-auto { color: #5a4ca8; }
 .guia-seta { position: absolute; width: 18px; height: 18px; transform: translateX(-50%) rotate(45deg); background: inherit; border: inherit; }
 .guia-seta.cima { top: -10px; border-right: 0 !important; border-bottom: 0 !important; }
 .guia-seta.baixo { bottom: -10px; border-left: 0 !important; border-top: 0 !important; }
-body.leve .guia-foco, body.anim-nenhuma .guia-foco { animation: none; transition: none; }
+body.leve .guia-foco, body.anim-nenhuma .guia-foco { transition: none; }
+body.leve .guia-foco::after, body.anim-nenhuma .guia-foco::after { animation: none; opacity: 0; }
 /* botão do guia: redondo e pequeno no canto de baixo à direita (não cobre o Evoluir nem a barra de XP); o nome aparece ao passar o mouse */
 .bt-guia { right: 8px; bottom: 8px; width: 38px; height: 38px; padding: 0; justify-content: center; font-size: 18px; }
 .bt-guia span { display: none; position: absolute; right: 44px; white-space: nowrap; font-size: 14px; padding: 6px 10px; border-radius: 14px; background: rgba(16, 14, 56, .9); }
