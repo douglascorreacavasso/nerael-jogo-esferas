@@ -1,7 +1,7 @@
 /* Telas no padrão da página 1 do doug (17/11/2026): a imagem original é o fundo ("placa") e por cima vai só o que
  * muda no jogo ou é clicável, no lugar exato. Coordenadas em pixels da imagem original (1672 x 941; a bancada
  * é 1448 x 1086). Dentro de cada .quadro, 1em = 1 pixel da imagem, então tudo escala junto com a tela.
- * Tela inicial = a página que o doug fez no CIS (telas/inicio/index.html), num iframe.
+ * Tela inicial = a página que o doug fez no CIS, pré-renderizada (vídeo em loop / imagem) desde 21/12/2026 — ver inicio().
  * Tema claro: só o tabuleiro tem imagem clara grande; as outras telas claras usam o desenho anterior.
  */
 (function () {
@@ -418,13 +418,29 @@
     var g = hot(c, 'Configurações', [1590, 24, 1648, 82], function () { J.mostrar('config'); }, 'ico-hot'); g.textContent = '⚙';
   };
 
-  /* ---------- início: a página do doug ---------- */
+  /* ---------- início: a página do doug ----------
+     21/12/2026 (doug: "travada feia na página inicial"): a página do CIS (telas/inicio/index.html, 1,27 MB, 131 animações
+     CSS, 13 canvas/WebGL, 170 filtros) era aberta num iframe — e redesenhada inteira a cada volta ao início, até no modo
+     parado do celular. Agora a tela inicial é a MESMA página pré-renderizada: um vídeo em loop gravado dela
+     (telas/inicio/inicio_loop.mp4) ou, sem animação / tema claro, a imagem dela (quadro_*.webp), num palco 16:9 com os
+     três botões por cima nas mesmas posições. A página original continua na pasta (fonte para regravar:
+     ferramentas/gravar_inicio.py). */
+  var BOT_INICIO = [['Iniciar Jornada', 246, 674, 628, 752, function () { clicar('#bt-iniciar'); }],
+    ['Como Jogar', 655, 674, 1016, 752, function () { J.mostrar('como'); }],
+    ['Explorar Catálogo', 1043, 674, 1426, 752, function () { J.mostrar('catalogo'); }]];   // coordenadas da arte 1672×941
   function inicio() {
-    var f = $('iframe.pl-inicio');
-    var q = []; if (J.leve() || J.estado().config.suaves) q.push('parado=1'); if (J.estado().config.tema === 'claro') q.push('claro=1');
-    var src = 'telas/inicio/index.html' + (q.length ? '?' + q.join('&') : '');
+    var f = $('.pl-inicio'), claro = J.estado().config.tema === 'claro';
+    var semAnim = !!J.estado().config.suaves || J.estado().config.anim === 'suave' && J.leve() || document.body.classList.contains('anim-nenhuma');
     if (!f) {
-      f = document.createElement('iframe'); f.className = 'pl-inicio'; f.title = 'NERAEL · tela inicial'; f.setAttribute('allow', 'fullscreen');
+      f = document.createElement('div'); f.className = 'pl-inicio'; f.setAttribute('role', 'region'); f.setAttribute('aria-label', 'NERAEL · tela inicial');
+      f.innerHTML = '<div class="pl-inicio-palco"><img class="pl-inicio-img" alt="" decoding="async"><video class="pl-inicio-vid" muted loop playsinline preload="auto" aria-hidden="true"></video></div>';
+      var palco = f.firstChild;
+      BOT_INICIO.forEach(function (b) {
+        var h = document.createElement('button'); h.type = 'button'; h.className = 'pl-inicio-bt'; h.setAttribute('aria-label', b[0]); h.title = b[0];
+        h.style.cssText = 'left:' + (b[1] / 16.72) + '%;top:' + (b[2] / 9.41) + '%;width:' + ((b[3] - b[1]) / 16.72) + '%;height:' + ((b[4] - b[2]) / 9.41) + '%';
+        h.addEventListener('click', function () { window.Sons && Sons.destravar(); b[5](); });
+        palco.appendChild(h);
+      });
       document.body.appendChild(f);
       var g = document.createElement('button'); g.className = 'hot ico-hot pl-inicio-cfg'; g.type = 'button'; g.textContent = '⚙'; g.setAttribute('aria-label', 'Configurações');
       g.addEventListener('click', function () { J.mostrar('config'); }); document.body.appendChild(g);
@@ -433,8 +449,19 @@
       mq.innerHTML = '<span class="ic" aria-hidden="true">⬇</span><span>Modo Queda</span><span class="seta" aria-hidden="true">→</span>';
       mq.addEventListener('click', function () { window.Sons && Sons.destravar(); J.mostrar('queda'); }); document.body.appendChild(mq);
     }
-    if (f.getAttribute('src') !== src) f.setAttribute('src', src);
+    var img = $('.pl-inicio-img', f), vid = $('.pl-inicio-vid', f);
+    var quadro = 'telas/inicio/quadro_' + (claro ? 'claro' : 'escuro') + '.webp';
+    if (img.getAttribute('src') !== quadro) img.setAttribute('src', quadro);
+    var comVideo = !claro && !semAnim;
+    if (comVideo && !vid.getAttribute('src')) { vid.setAttribute('poster', quadro); vid.setAttribute('src', 'telas/inicio/inicio_loop.mp4'); }
+    f.classList.toggle('com-video', comVideo);
+    if (comVideo) {
+      var pr = vid.play();
+      /* WebView do Android pode exigir um toque antes de tocar vídeo: a imagem (idêntica) fica até lá e o vídeo começa no 1º toque */
+      if (pr && pr.catch) pr.catch(function () { document.addEventListener('pointerdown', function () { if (J.tela() === 'inicio') vid.play().catch(function () {}); }, { once: true }); });
+    } else if (!vid.paused) vid.pause();
   }
+  function pausarInicio() { var v = document.querySelector('.pl-inicio-vid'); if (v && !v.paused) v.pause(); }
   window.addEventListener('message', function (e) {
     if (!e.data || !e.data.esferas || !ativo) return;
     window.Sons && Sons.destravar();
@@ -463,7 +490,8 @@
   }
   function mostrar(nome) {
     if (!J) return;
-    if (nome === 'inicio') { inicio(); return; }   // 01/12: claro também é a página do doug, com o céu claro
+    if (nome === 'inicio') { inicio(); return; }
+    pausarInicio();      // 21/12: vídeo da tela inicial não roda escondido   // 01/12: claro também é a página do doug, com o céu claro
     if (!usaPlaca(nome)) { devolverTudo(); return; }
     var q = quadro(nome), c = $('.camada', q);
     if (!montadas[nome]) { montadas[nome] = true; MONTA[nome] && MONTA[nome](q, c); }
@@ -483,8 +511,8 @@
     preparar: function () {
       if (!J) return Promise.resolve();
       inicio();
-      var f = document.querySelector('iframe.pl-inicio');
-      return new Promise(function (ok) { var t = setTimeout(ok, 9000); f.addEventListener('load', function () { clearTimeout(t); ok(); }, { once: true }); });
+      var im = document.querySelector('.pl-inicio-img');      // 21/12: espera só a imagem do início (antes: a página de 1,27 MB)
+      return new Promise(function (ok) { if (im.complete && im.naturalWidth) return ok(); var t = setTimeout(ok, 6000); im.addEventListener('load', function () { clearTimeout(t); ok(); }, { once: true }); im.addEventListener('error', function () { clearTimeout(t); ok(); }, { once: true }); });
     },
     ativo: function () { return ativo; }
   };

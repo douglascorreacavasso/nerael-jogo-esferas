@@ -104,7 +104,7 @@
    * Autoria: infraestrutura do Claude. */
   var Q = null;
   var CHAVE_Q = 'nerael_esferas_queda';
-  var VERSAO_Q = 'Modo Queda v3 · 20/12/2026';
+  var VERSAO_Q = 'Modo Queda v5 · 22/12/2026';
   var FONTE_Q = '"Exo 2", "Segoe UI", Roboto, system-ui, sans-serif';
   var CARGAS = { ima: 3, gelo: 2, nova: 3 };          // como na imagem: 3 · 2 · 3
   function ehApp() { return !!window.Capacitor || (location.protocol === 'https:' && location.hostname === 'localhost' && !location.port); }
@@ -129,6 +129,7 @@
   }
   function raioQ(nv, base) { return base * (0.62 + 0.16 * Math.min(nv - 1, 9)); }     // cresce até a faixa 10 e para
   function sorteio() {      // o que cai: as cores da faixa 1 que o jogador já tem (no começo, as 3 primárias)
+    if (Q && Q.paleta && Q.paleta.length) return escolherQueda();   // v4: paleta da partida + queda inteligente
     var L = J.lista().filter(function (x) { return x.nivel === 1; }); if (!L.length) L = ['VRM-00', 'AZL-00', 'AML-00'].map(it).filter(Boolean);
     L = L.slice(0, 8);
     return L[Math.floor(Math.random() * L.length)];
@@ -228,6 +229,17 @@
       for (var i = 0; i < 6; i++) rachar(c + (rnd() - .5) * r * .2, c + (rnd() - .5) * r * .2, i / 6 * 6.2832 + rnd() * .5, r * .42, 3);
       g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(c - r * .3, c - r * .5, r * .38, r * .14, -.4, 0, 6.2832); g.fill();
       g.restore();
+    });
+  }
+  function sprBuraco(rp) {         // buraco negro: miolo preto, anel de acreção roxo/laranja
+    var S = Math.ceil(rp * 2.6);
+    return cacheCv('bn|' + Math.round(rp), S, S, function (g, S) {
+      var c = S / 2, r = rp, h = g.createRadialGradient(c, c, r * .2, c, c, r * 1.25);
+      h.addColorStop(0, 'rgba(0,0,0,1)'); h.addColorStop(.42, 'rgba(10,0,25,1)'); h.addColorStop(.55, 'rgba(160,70,255,.85)'); h.addColorStop(.7, 'rgba(255,150,60,.5)'); h.addColorStop(1, 'rgba(100,30,200,0)');
+      g.fillStyle = h; g.beginPath(); g.arc(c, c, r * 1.25, 0, 6.2832); g.fill();
+      g.lineCap = 'round';
+      for (var i = 0; i < 9; i++) { g.strokeStyle = i % 2 ? 'rgba(255,190,120,.7)' : 'rgba(210,150,255,.8)'; g.lineWidth = r * .05; var a = i / 9 * 6.2832; g.beginPath(); g.arc(c, c, r * (.62 + (i % 3) * .1), a, a + 1.1); g.stroke(); }
+      g.fillStyle = '#000'; g.beginPath(); g.arc(c, c, r * .4, 0, 6.2832); g.fill();
     });
   }
   function sprCometa(cor) {        // cabeça brilhante dos cometas do céu
@@ -361,7 +373,11 @@
   function texto(txt, x, y, cor, tam, sub, dur, tipo) {
     if (tipo === 'pts') Q.textos = Q.textos.filter(function (o) { return o.tipo !== 'pts'; });   // só o placar da última junção (como o "+300 COMBO ×3" da arte)
     if (Q.textos.length > 6) Q.textos.shift();
-    Q.textos.push({ tipo: tipo || '', txt: txt, x: x, y: y, cor: cor || 'ouro', tam: tam || Q.base * .8, sub: sub || '', t: performance.now(), dur: dur || 1200 }); }
+    if (tipo !== 'pts') {             // 22/12: avisos ao mesmo tempo se empilham (não escrevem um em cima do outro)
+      var agora0 = performance.now(), ocup = Q.textos.filter(function (o) { return o.tipo !== 'pts' && agora0 - o.t < o.dur * .8 && Math.abs(o.y0 - y) < (tam || Q.base * .8) * 1.4; }).length;
+      var y0 = y; y += ocup * (tam || Q.base * .8) * 1.7; if (y > Q.h * .85) y = y0 - ocup * (tam || Q.base * .8) * 1.7;
+    }
+    Q.textos.push({ y0: y0 === undefined ? y : y0, tipo: tipo || '', txt: txt, x: x, y: y, cor: cor || 'ouro', tam: tam || Q.base * .8, sub: sub || '', t: performance.now(), dur: dur || 1200 }); }
   function missaoFeita() {
     var m = Q.missao; if (m.feito || m.perdeu) return;
     m.feito = true; Q.pts += m.bonus;
@@ -423,19 +439,26 @@
   function iniciarQuedaInt() {
     var t = $('#t-queda'), cv = $('#queda-canvas', t);
     if (Q) { Q.parar = true; }
-    Q = { cv: cv, ctx: cv.getContext('2d'), bolas: [], pts: 0, prox: sorteio(), mira: .5, fim: false, acima: 0, parar: false, ult: 0, combo: 0, ultJunta: 0, ultT: undefined,
+    Q = { cv: cv, ctx: cv.getContext('2d'), bolas: [], pts: 0, prox: null, mira: .5, fim: false, acima: 0, parar: false, ult: 0, combo: 0, ultJunta: 0, ultT: undefined,
       semSombra: corpoTem('perf-critico') || corpoTem('leve'), energia: 0, maxFaixa: 1, haGelo: false, guard: null, missao: sorteiaMissao(), cometa: { t0: 0, dur: 0 },
       textos: [], raios: [], estouros: [], cargas: { ima: CARGAS.ima, gelo: CARGAS.gelo, nova: CARGAS.nova }, congela: 0, pausa: false, proxX: -1 };
     Q.cometa.dur = Q.missao.cometa || 1;
     Q.proxGuard = Q.missao.tipo === 'guardiao' ? 350 : 1500;
-    Q.atual = sorteio();
+    /* v4: paleta da partida, fases, eventos, dica/guardar, segunda chance */
+    Q.paleta = montarPaleta(); Q.mist = {}; Q.idsNoPote = {}; Q.idsPaleta = {}; Q.fase = 0; Q.novaCor = 0; Q.semJuntar = 0;
+    Q.guardada = null; Q.guardouNestaVez = false; Q.dicaPronta = 0; Q.dica = null; Q.usouChance = false; Q.pendente = false; Q.gravado = false;
+    Q.colapso = null; Q.ultColapso = -1e9; Q.buraco = null; Q.inverte = null; Q.lua = null; Q.mare = null;
+    Q.proxEvento = performance.now() + 30000;
+    for (var fi = 1; fi <= 6; fi++) t.classList.remove('fase-' + fi); t.classList.remove('colapso'); t.classList.add('fase-1');
+    var bc = $('.q-chance', t); if (bc) bc.hidden = true;
+    Q.prox = escolherQueda(); Q.atual = escolherQueda();
     var mc = $('.q-missao', t); if (mc) mc.classList.remove('feita', 'perdeu');
     $('.q-fim', t).hidden = true; $('.q-menu', t).hidden = true;
     var v = $('.q-ver', t); if (v) v.textContent = VERSAO_Q + (ehApp() ? ' · aplicativo' : ' · navegador');
     prepararCeu(); iniciarCeu();
     medirQ();
     desenharProx();
-    placar(); atualizarMissao(); atualizarPoderes(); desenharHistQ();
+    placar(); atualizarMissao(); atualizarPoderes(); desenharHistQ(); atualizarExtras();
     requestAnimationFrame(passo);
   }
   function medirQ() {
@@ -482,31 +505,39 @@
     Q.ult = performance.now();
     var r = raioQ(Q.atual.nivel, Q.base), x = Math.max(r, Math.min(Q.w - r, Q.mira * Q.w));
     var nb = { it: Q.atual, r: r, x: x, y: r + 2, px: x, py: r + 2, nasc: performance.now() };
-    if (!Q.haGelo && Q.bolas.length > 5 && Math.random() < .08) { nb.gelo = true; Q.haGelo = true; texto('GELO!', x, r * 3, 'gelo', Q.base * .6); }
+    var esp = especialQ();                                       // v5: coringa / camaleão / pincel
+    if (esp) iniciarEspecial(nb, esp, x, r);
+    else if (!Q.haGelo && Q.bolas.length > 5 && Math.random() < .08) { nb.gelo = true; Q.haGelo = true; texto('GELO!', x, r * 3, 'gelo', Q.base * .6); }
+    else if (Q.pts > 3000 && Math.random() < .045 && !Q.bolas.some(function (b) { return b.bomba; })) { nb.bomba = true; texto('BOMBA DE COR!', x, r * 3, 'vermelho', Q.base * .6, 'estoura todas desta cor ao tocar uma igual'); }
     Q.bolas.push(nb);
     window.Sons && Sons.tocar('por');
-    Q.atual = Q.prox; Q.prox = sorteio(); desenharProx();
+    Q.semJuntar = (Q.semJuntar || 0) + 1; Q.guardouNestaVez = false; Q.dica = null;
+    Q.atual = Q.prox; Q.prox = escolherQueda(); desenharProx(); atualizarExtras();
   }
   function raio(x1, y1, x2, y2) {   // caminho em zigue-zague para o relâmpago da reação em cadeia
     var pts = [[x1, y1]], n = 6, dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1;
     for (var i = 1; i < n; i++) { var k = i / n, j = (Math.random() - .5) * l * .22; pts.push([x1 + dx * k - dy / l * j, y1 + dy * k + dx / l * j]); }
     pts.push([x2, y2]); return { pts: pts, t: performance.now() };
   }
-  function juntar(a, b) {         // duas iguais se tocaram: o motor do jogo diz o que elas viram (Evoluir do par)
-    var r = J.motor().evoluir([a.it, b.it]);
-    if (!r || r.erro || !r.item) return false;
-    var nv = r.item, x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, rr = raioQ(nv.nivel, Q.base);
+  function juntar(a, b, mistura) {   // duas iguais se tocaram: o motor do jogo diz o que elas viram (Evoluir do par)
+    var nv;                            // v4: ou duas cores diferentes que são receita do catálogo (mistura no pote)
+    if (mistura) nv = mistura;
+    else { var r = J.motor().evoluir([a.it, b.it]); if (!r || r.erro || !r.item) return false; nv = r.item; }
+    var x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, rr = raioQ(nv.nivel, Q.base);
     Q.bolas = Q.bolas.filter(function (q) { return q !== a && q !== b; });
     Q.bolas.push({ it: nv, r: rr, x: x, y: y, px: x, py: y + 1, nasc: performance.now() });
     var agora = performance.now();
     Q.combo = (agora - (Q.ultJunta || 0) < 2500) ? (Q.combo || 0) + 1 : 1; Q.ultJunta = agora;
     var dobro = Q.missao.tipo === 'pares' && !Q.missao.feito && !Q.missao.perdeu ? 2 : 1;   // cometa: junções em dobro
-    var ganho = Math.round(10 * nv.nivel * nv.nivel * (1 + 0.25 * (Q.combo - 1)) * dobro);
-    Q.pts += ganho;
+    if (Q.colapso) dobro *= 2;                                   // v4: colapso — tudo vale ×2
+    var ganho = Math.round((mistura ? 25 : 10 * nv.nivel * nv.nivel) * Math.min(3, 1 + 0.25 * (Q.combo - 1)) * dobro);   // 22/12: combo vale no máximo ×3 (sem teto, os pontos explodiam)
+    Q.pts += ganho; Q.semJuntar = 0;
+    if (Q.combo === 5 || Q.combo === 8 || Q.combo === 12) ganharCarga('combo ×' + Q.combo);
+    if (Q.combo === 8) Q.coringaPendente = true;                 // v5: combo ×8 também dá um coringa
     Q.maxFaixa = Math.max(Q.maxFaixa || 1, nv.nivel);
     Q.energia = Math.min(100, (Q.energia || 0) + 14);
     Q.estouros.push({ x: x, y: y, r: rr * 2.6, cor: corDe(nv), t: agora });
-    texto('+' + ganho.toLocaleString('pt-BR'), x, y - rr * 1.4, 'ouro', Q.base * (Q.combo > 1 ? 1.05 : .8), Q.combo > 1 ? 'COMBO ×' + Q.combo : (dobro > 1 ? 'COMETA ×2' : ''), 1100, 'pts');
+    texto('+' + ganho.toLocaleString('pt-BR'), x, y - rr * 1.4, 'ouro', Q.base * (Q.combo > 1 ? 1.05 : .8), mistura ? 'MISTURA · ' + nv.nome + (Q.combo > 1 ? ' · COMBO ×' + Q.combo : '') : Q.combo > 1 ? 'COMBO ×' + Q.combo : (Q.colapso ? 'COLAPSO ×2' : dobro > 1 ? 'COMETA ×2' : ''), 1100, 'pts');
     window.Sons && Sons.tocar(nv.nivel >= 3 ? 'evoluir' : 'fundir');
     if (navigator.vibrate) try { navigator.vibrate(nv.nivel >= 3 ? 30 : 12); } catch (e) { }
     /* reação em cadeia: a onda empurra as vizinhas (relâmpagos até elas) — o empurrão pode fazer outro par se tocar */
@@ -525,7 +556,7 @@
     if (Q.missao.tipo === 'pares' && !Q.missao.feito && !Q.missao.perdeu) Q.missao.prog++;
     verMissaoFaixa();
     if (Q.pts >= (Q.proxGuard || 1500) && !Q.guard && !Q.missao.perdeu) { soltarGuardiao(); Q.proxGuard = 1e12; }
-    placar(); atualizarMissao();
+    marcos(); placar(); atualizarMissao();
     return true;
   }
   function dispararPulso() {     // barra cheia → o jogador empurra a pilha para cima e para os lados
@@ -548,7 +579,7 @@
   function poderIma() {          // ÍMÃ: puxa o par igual mais próximo até se tocarem (junção na hora)
     var B = Q.bolas, par = null, md = 1e9;
     for (var i = 0; i < B.length; i++) for (var j = i + 1; j < B.length; j++) {
-      var a = B[i], b = B[j]; if (a.guardiao || b.guardiao || a.gelo || b.gelo || a.it.id !== b.it.id) continue;
+      var a = B[i], b = B[j]; if (a.guardiao || b.guardiao || a.gelo || b.gelo || a.coringa || b.coringa || a.it.id !== b.it.id) continue;
       var d = Math.hypot(a.x - b.x, a.y - b.y); if (d < md) { md = d; par = [a, b]; }
     }
     if (!par) { texto('NENHUM PAR NO POTE', Q.w / 2, Q.h * .3, 'cinza', Q.base * .5); return false; }
@@ -580,17 +611,296 @@
     window.Sons && Sons.tocar('evoluir');
     return true;
   }
+  /* ---------- MODO QUEDA v4 (22/12/2026): dinâmica contra o "pote travado" ----------
+     Pedido do doug: com muitas cores descobertas na mesa, o pote enche de esferas diferentes e não dá mais para juntar;
+     precisa de algo que mude o jogo quando está para travar. Regras novas:
+       1·2  PALETA DA PARTIDA: começa com 3 cores (as primárias, se você as tem) e ganha uma cor nova a cada marco de
+            pontos (até 8) — dificuldade crescente e anunciada, em vez de todas as suas cores de uma vez.
+       3    QUEDA INTELIGENTE: o sorteio favorece cores que estão no topo da pilha; depois de 4 quedas sem junção, a próxima
+            é garantida igual a uma esfera do topo.
+       5    MISTURA NO POTE: duas cores DIFERENTES da faixa 1 que formam uma receita do catálogo (ex.: Vermelho + Azul =
+            Roxo) se juntam no pote — só se a cor resultante estiver na paleta ou já no pote (não aumenta a variedade).
+       6·10 COLAPSO: na 1ª vez que a pilha passa da linha, em vez de perder: 10 s de alerta, tudo vale ×2; limpou o topo,
+            sobreviveu (+1.000, um evento de resgate e uma carga de poder). Um colapso a cada 25 s.
+       7·8·18 EVENTOS CÓSMICOS a cada ~40–55 s, sorteados: buraco negro, gravidade invertida, fase lunar, maré cósmica,
+            chuva de meteoros (3 iguais caindo).
+       9    FASES: a cada marco de pontos o pote "cresce" (as esferas encolhem 12%) e o céu muda de cor.
+       11   SEGUNDA CHANCE: no 1º fim de jogo, uma vez por partida, limpa a metade de cima do pote.
+       12   DICA (💡): mostra onde soltar a esfera da vez para fazer par ou mistura (recarrega em 15 s).
+       13   GUARDAR (⇄): guarda a esfera da vez para usar depois (uma troca por queda).
+       17   COMBOS DÃO PODER: combo ×5, ×8 e ×12 ganham uma carga de Ímã, Gelo ou Supernova.
+       19   BOMBA DE COR: rara; ao tocar uma esfera da mesma cor, estoura todas daquela cor.
+     Ficaram de fora, por decisão anterior do doug: coringa / esfera arco-íris, e juntar cores só "parecidas". */
+  var FASES = [5000, 12000, 22000, 36000, 55000];
+  var NOVAS_CORES = [1500, 4000, 8000, 14000, 22000];
+  var NOME_PODER = { ima: 'Ímã', gelo: 'Gelo do Tempo', nova: 'Supernova' };
+  function embaralhar(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  function coresDaFaixa1() {
+    var L = J.lista().filter(function (x) { return x.nivel === 1; });
+    if (!L.length) L = ['VRM-00', 'AZL-00', 'AML-00'].map(it).filter(Boolean);
+    return L;
+  }
+  function montarPaleta() {
+    var L = coresDaFaixa1(), prim = ['VRM-00', 'AZL-00', 'AML-00'].map(function (id) { return L.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
+    return prim.length === 3 ? prim : embaralhar(L.slice()).slice(0, Math.min(3, L.length));
+  }
+  function crescerPaleta() {
+    if (Q.paleta.length >= 8) return;
+    var ids = {}; Q.paleta.forEach(function (x) { ids[x.id] = 1; });
+    var fora = coresDaFaixa1().filter(function (x) { return !ids[x.id]; });
+    if (!fora.length) return;
+    var nova = fora[Math.floor(Math.random() * fora.length)]; Q.paleta.push(nova);
+    texto('NOVA COR NO POTE', Q.w / 2, Q.h * .3, 'ouro', Q.base * .7, nova.nome, 2000);
+    window.Sons && Sons.tocar('desbloqueio');
+  }
+  function expostas() {          // esferas do topo da pilha: nada apoiado em cima delas
+    var B = Q.bolas, out = [];
+    for (var i = 0; i < B.length; i++) {
+      var a = B[i], coberta = false;
+      for (var j = 0; j < B.length && !coberta; j++) {
+        if (i === j) continue;
+        var b = B[j]; if (b.y < a.y - a.r * .35 && Math.abs(b.x - a.x) < (a.r + b.r) * .8) coberta = true;
+      }
+      if (!coberta) out.push(a);
+    }
+    return out;
+  }
+  function escolherQueda() {     // queda inteligente
+    var pal = Q.paleta && Q.paleta.length ? Q.paleta : coresDaFaixa1().slice(0, 3);
+    var top = Q.bolas.length ? expostas().filter(function (b) { return b.it && !b.gelo && !b.guardiao && b.it.nivel === 1; }) : [];
+    if (top.length && (Q.semJuntar || 0) >= 4) {     // garantia de par
+      Q.semJuntar = 0;
+      var alto = top.reduce(function (m, b) { return !m || b.y < m.y ? b : m; }, null);
+      return pal.filter(function (x) { return x.id === alto.it.id; })[0] || alto.it;
+    }
+    var pesos = pal.map(function (x) { var n = 0; top.forEach(function (b) { if (b.it.id === x.id) n++; }); return 1 + 1.6 * n; });
+    var tot = pesos.reduce(function (s, v) { return s + v; }, 0), r = Math.random() * tot;
+    for (var i = 0; i < pal.length; i++) { r -= pesos[i]; if (r <= 0) return pal[i]; }
+    return pal[pal.length - 1];
+  }
+  function misturaNoPote(a, b) { // receita 1:1 do catálogo entre duas cores diferentes da faixa 1
+    if (!a.it || !b.it || a.it.nivel !== 1 || b.it.nivel !== 1 || a.it.id === b.it.id) return null;
+    var p = a.it.id < b.it.id ? [a.it, b.it] : [b.it, a.it], k = p[0].id + '|' + p[1].id;
+    if (!(k in Q.mist)) {
+      var r = null;
+      try { var f = J.motor().fundir(p); r = f && !f.erro && f.item && f.item.nivel === 1 ? f.item : null; } catch (e) { r = null; }
+      Q.mist[k] = r;
+    }
+    var m = Q.mist[k]; if (!m) return null;
+    return (Q.idsPaleta[m.id] || Q.idsNoPote[m.id]) ? m : null;
+  }
+  function ganharCarga(motivo) {
+    var ks = ['ima', 'gelo', 'nova'], k = ks[Math.floor(Math.random() * 3)];
+    Q.cargas[k] = Math.min(9, (Q.cargas[k] || 0) + 1);
+    texto('+1 ' + NOME_PODER[k].toUpperCase(), Q.w / 2, Q.h * .22, 'verde', Q.base * .6, motivo, 1600);
+    atualizarPoderes();
+  }
+  function encolherTudo(k) {
+    Q.base = Math.max(Q.w / 17, Q.base * k);
+    Q.bolas.forEach(function (b) { b.r *= k; });
+  }
+  function subirFase() {
+    Q.fase++; encolherTudo(.88);
+    var t = $('#t-queda'); for (var i = 1; i <= 6; i++) t.classList.remove('fase-' + i); t.classList.add('fase-' + Math.min(6, Q.fase + 1));
+    texto('FASE ' + (Q.fase + 1), Q.w / 2, Q.h * .4, 'ouro', Q.base * 1.1, 'O POTE CRESCEU', 2000);
+    window.Sons && Sons.tocar('evoluir');
+  }
+  function marcos() {            // fases e cores novas, conforme os pontos
+    while (Q.fase < FASES.length && Q.pts >= FASES[Q.fase]) subirFase();
+    while (Q.novaCor < NOVAS_CORES.length && Q.pts >= NOVAS_CORES[Q.novaCor]) { Q.novaCor++; crescerPaleta(); }
+  }
+  /* --- eventos cósmicos --- */
+  var EVENTOS = ['buraco', 'inverte', 'lua', 'mare', 'chuva'];
+  function agendarEvento(t) { Q.proxEvento = t + 38000 + Math.random() * 17000; }
+  function evento(tipo, t) {
+    var y = Q.h * .36;
+    if (tipo === 'buraco') { Q.buraco = { x: Q.w / 2, y: Q.h - Q.base * 1.1, ate: t + 4500, comeu: 0 }; texto('BURACO NEGRO', Q.w / 2, y, 'roxo', Q.base * .85, 'engole as esferas pequenas', 2000); }
+    else if (tipo === 'inverte') { Q.inverte = { ate: t + 2600 }; texto('GRAVIDADE INVERTIDA', Q.w / 2, y, 'roxo', Q.base * .8, 'a pilha se reorganiza', 2000); }
+    else if (tipo === 'lua') { Q.lua = { ate: t + 15000 }; texto('FASE LUNAR', Q.w / 2, y, 'gelo', Q.base * .85, 'gravidade baixa por 15 s', 2000); }
+    else if (tipo === 'mare') { Q.mare = { ate: t + 2400, ult: 0, lado: 1 }; texto('MARÉ CÓSMICA', Q.w / 2, y, 'gelo', Q.base * .85, 'o pote balança', 2000); }
+    else if (tipo === 'chuva') { chuva(); texto('CHUVA DE METEOROS', Q.w / 2, y, 'ouro', Q.base * .8, 'três iguais caindo', 2000); }
+    else if (tipo === 'expandir') { encolherTudo(.9); texto('O POTE SE EXPANDIU', Q.w / 2, y, 'verde', Q.base * .8, '', 1800); }
+    window.Sons && Sons.tocar('desbloqueio');
+    if (navigator.vibrate) try { navigator.vibrate([20, 40, 20]); } catch (e) { }
+  }
+  function chuva() {             // 3 iguais: a cor mais comum no topo (fácil de juntar)
+    var top = expostas().filter(function (b) { return b.it && b.it.nivel === 1 && !b.gelo && !b.guardiao; }), cont = {}, cor = null, mx = 0;
+    top.forEach(function (b) { cont[b.it.id] = (cont[b.it.id] || 0) + 1; if (cont[b.it.id] > mx) { mx = cont[b.it.id]; cor = b.it; } });
+    if (!cor) cor = escolherQueda();
+    [.22, .5, .78].forEach(function (px, i) {
+      var r = raioQ(cor.nivel, Q.base), x = Q.w * px;
+      Q.bolas.push({ it: cor, r: r, x: x, y: r + 2 - i * r * .5, px: x, py: r + 2 - i * r * .5, nasc: performance.now() });
+    });
+  }
+  /* --- colapso --- */
+  function iniciarColapso(t) {
+    Q.colapso = { ate: t + 10000, livre: 0 }; Q.ultColapso = t; Q.acima = 0;
+    $('#t-queda').classList.add('colapso');
+    texto('COLAPSO!', Q.w / 2, Q.h * .42, 'vermelho', Q.base * 1.2, 'tudo vale ×2 · limpe o topo em 10 s', 2200);
+    window.Sons && Sons.tocar('erro');
+    if (navigator.vibrate) try { navigator.vibrate([60, 60, 60, 60, 120]); } catch (e) { }
+  }
+  function sobreviveuColapso(t) {
+    Q.colapso = null; $('#t-queda').classList.remove('colapso');
+    Q.pts += 1000; placar();
+    texto('SOBREVIVEU!', Q.w / 2, Q.h * .4, 'verde', Q.base * 1.05, '+1.000 · resgate cósmico', 2000);
+    var premios = ['buraco', 'inverte', 'expandir']; evento(premios[Math.floor(Math.random() * premios.length)], t);
+    ganharCarga('prêmio do colapso'); Q.coringaPendente = true; marcos();
+  }
+  /* --- v5: esferas especiais (coringa, camaleão, pincel) --- */
+  function especialQ() {           // decide se a esfera que vai cair vira especial (só uma especial por vez no pote)
+    if (Q.bolas.some(function (b) { return b.coringa || b.camaleao || b.pincel; })) return null;
+    if (Q.coringaPendente) { Q.coringaPendente = false; return 'coringa'; }
+    var travado = (Q.semJuntar || 0) >= 6, x = Math.random();
+    if (travado && x < .5) return 'coringa';
+    if (Q.pts < 800) return null;
+    if (x < .03) return 'coringa';
+    if (x < .07) return 'camaleao';
+    if (Q.pts > 2000 && x < .10) return 'pincel';
+    return null;
+  }
+  function iniciarEspecial(nb, tipo, x, r) {
+    nb[tipo] = true;
+    if (tipo === 'coringa') { nb.r = raioQ(1, Q.base); texto('CORINGA!', x, r * 3, 'ouro', Q.base * .65, 'vira a cor da primeira esfera que tocar e já junta'); }
+    else if (tipo === 'camaleao') { nb.ci = 0; nb.troca = performance.now(); texto('CAMALEÃO!', x, r * 3, 'verde', Q.base * .6, 'troca de cor enquanto cai · trava no 1º toque'); }
+    else texto('PINCEL!', x, r * 3, 'branco', Q.base * .6, 'pinta as vizinhas com a cor dele');
+  }
+  function usarCoringa(cor, alvo) {   // coringa vira cópia exata da esfera que tocou e o par evolui (regra normal do Evoluir)
+    if (!alvo.it) return false;
+    cor.coringa = false; cor.it = alvo.it; cor.r = alvo.r;
+    texto('CORINGA → ' + alvo.it.nome, alvo.x, alvo.y - alvo.r * 1.8, 'ouro', Q.base * .5);
+    if (!juntar(cor, alvo)) Q.estouros.push({ x: cor.x, y: cor.y, r: cor.r * 2.4, cor: corDe(cor.it), t: performance.now() });   // sem evolução: fica como cópia, vira par
+    return true;
+  }
+  function pintar(p) {               // pincel: até 4 vizinhas do mesmo nível viram a cor dele (as iguais então se juntam sozinhas)
+    p.pincel = false;
+    var viz = Q.bolas.filter(function (q) { return q !== p && q.it && !q.guardiao && !q.gelo && !q.coringa && q.it.id !== p.it.id && q.it.nivel === p.it.nivel && Math.hypot(q.x - p.x, q.y - p.y) < p.r * 3.4; })
+      .sort(function (u, v) { return Math.hypot(u.x - p.x, u.y - p.y) - Math.hypot(v.x - p.x, v.y - p.y); }).slice(0, 4);
+    var agora = performance.now();
+    viz.forEach(function (q) { q.it = p.it; q.r = p.r; Q.estouros.push({ x: q.x, y: q.y, r: q.r * 2.2, cor: corDe(p.it), t: agora }); });
+    texto('PINCEL', p.x, p.y - p.r * 1.8, 'branco', Q.base * .55, viz.length ? viz.length + ' pintadas de ' + p.it.nome : 'nenhuma vizinha do mesmo nível', 1400);
+    return false;                    // a física segue: as recém-pintadas se juntam nos próximos passos
+  }
+  function desenharCoringa(c, b, t) {   // esfera arco-íris girando com estrela
+    c.save(); c.translate(b.x, b.y); c.rotate(t / 700);
+    var g = c.createConicGradient ? c.createConicGradient(0, 0, 0) : c.createLinearGradient(-b.r, 0, b.r, 0);
+    ['#ff4d5e', '#ffb347', '#ffe94d', '#5dff8f', '#4dd8ff', '#7a6bff', '#e86bff', '#ff4d5e'].forEach(function (cc, i) { g.addColorStop(i / 7, cc); });
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, b.r, 0, 6.2832); c.fill();
+    var lz = c.createRadialGradient(-b.r * .35, -b.r * .4, b.r * .05, 0, 0, b.r);
+    lz.addColorStop(0, 'rgba(255,255,255,.75)'); lz.addColorStop(.45, 'rgba(255,255,255,.08)'); lz.addColorStop(1, 'rgba(20,0,60,.35)');
+    c.fillStyle = lz; c.beginPath(); c.arc(0, 0, b.r, 0, 6.2832); c.fill();
+    c.restore();
+    c.font = '800 ' + Math.max(10, b.r * .9).toFixed(0) + 'px ' + FONTE_Q; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.lineWidth = 3; c.strokeStyle = 'rgba(40,0,80,.6)'; c.strokeText('★', b.x, b.y + b.r * .04); c.fillStyle = '#fff'; c.fillText('★', b.x, b.y + b.r * .04);
+  }
+  /* --- bomba de cor --- */
+  function explodirCor(bomba, alvo) {
+    var id = bomba.it.id, n = 0, agora = performance.now(), cx = alvo.x, cy = alvo.y;
+    Q.bolas = Q.bolas.filter(function (b) {
+      if (b.guardiao || !b.it || b.it.id !== id || b.gelo) return true;
+      n++; if (n <= 10) Q.estouros.push({ x: b.x, y: b.y, r: b.r * 2.8, cor: corDe(b.it), t: agora });
+      return false;
+    });
+    Q.bolas.forEach(function (q) { if (q.guardiao) acertarGuardiaoQ(q, cx, cy, Q.base); });
+    var ganho = 30 * n * (Q.colapso ? 2 : 1); Q.pts += ganho; Q.semJuntar = 0;
+    texto('BOMBA DE COR', cx, cy - Q.base, 'vermelho', Q.base * .9, n + ' esferas · +' + ganho.toLocaleString('pt-BR'), 1800);
+    window.Sons && Sons.tocar('evoluir');
+    if (navigator.vibrate) try { navigator.vibrate([30, 30, 80]); } catch (e) { }
+    marcos(); placar();
+  }
+  /* --- dica e guardar --- */
+  function dicaQ() {
+    if (!Q || Q.fim || Q.pausa) return;
+    var t = performance.now();
+    if (t < (Q.dicaPronta || 0)) { texto('DICA EM ' + Math.ceil((Q.dicaPronta - t) / 1000) + ' s', Q.w / 2, Q.h * .3, 'cinza', Q.base * .5); return; }
+    Q.idsNoPote = idsNoPote();
+    var top = expostas().filter(function (b) { return b.it && !b.gelo && !b.guardiao; }), alvo = null, tipo = 'par';
+    top.forEach(function (b) { if (b.it.id === Q.atual.id && (!alvo || b.y < alvo.y)) alvo = b; });
+    if (!alvo) top.forEach(function (b) { if (!alvo && misturaNoPote({ it: Q.atual }, b)) { alvo = b; tipo = 'mistura'; } });
+    Q.dicaPronta = t + 15000; atualizarExtras();
+    if (!alvo) { texto('SEM PAR À VISTA', Q.w / 2, Q.h * .3, 'cinza', Q.base * .55, 'guarde esta esfera (⇄) e use depois', 1800); return; }
+    Q.mira = alvo.x / Q.w; Q.dica = { b: alvo, ate: t + 2600 };
+    texto(tipo === 'par' ? 'SOLTE AQUI' : 'MISTURA AQUI', alvo.x, Math.max(Q.base, alvo.y - alvo.r * 2.2), 'verde', Q.base * .55);
+  }
+  function guardarQ() {
+    if (!Q || Q.fim || Q.pausa) return;
+    if (Q.guardouNestaVez) { texto('UMA TROCA POR QUEDA', Q.w / 2, Q.h * .3, 'cinza', Q.base * .5); return; }
+    var g = Q.guardada; Q.guardada = Q.atual;
+    if (g) Q.atual = g; else { Q.atual = Q.prox; Q.prox = escolherQueda(); }
+    Q.guardouNestaVez = true; desenharProx(); atualizarExtras();
+    window.Sons && Sons.tocar('por');
+  }
+  function atualizarExtras() {
+    var t = $('#t-queda'); if (!t || !Q) return;
+    var bd = $('.q-dica', t), bg = $('.q-guardar', t), agora = performance.now();
+    if (bd) { var falta = Math.max(0, Math.ceil(((Q.dicaPronta || 0) - agora) / 1000)); bd.classList.toggle('espera', falta > 0); var s = $('small', bd); if (s) s.textContent = falta > 0 ? falta + ' s' : 'Dica'; }
+    if (bg) {
+      var cv = $('.q-guard-cv', bg); if (cv) {
+        var d = Math.min(2, devicePixelRatio || 1), S = Math.max(16, Math.round(cv.getBoundingClientRect().width * d)); cv.width = cv.height = S;
+        var g = cv.getContext('2d'); g.clearRect(0, 0, S, S);
+        if (Q.guardada) { var sp = E.sprite(Q.guardada, S * .4, true); g.drawImage(sp, S / 2 - sp.width / 2, S / 2 - sp.height / 2); numero(g, Q.guardada.nivel, S / 2, S / 2, S * .4); }
+      }
+      bg.classList.toggle('cheio', !!Q.guardada); bg.classList.toggle('usado', !!Q.guardouNestaVez);
+    }
+  }
+  function idsNoPote() { var o = {}; Q.bolas.forEach(function (b) { if (b.it && !b.coringa) o[b.it.id] = 1; }); return o; }
+  /* --- segunda chance --- */
+  function segundaChance() {
+    if (!Q || !Q.fim || Q.usouChance) return;
+    Q.usouChance = true; Q.fim = false; Q.pendente = false; Q.acima = 0;
+    var corte = Q.h * .5, agora = performance.now(), n = 0;
+    Q.bolas = Q.bolas.filter(function (b) { if (b.y < corte) { if (n++ < 12) Q.estouros.push({ x: b.x, y: b.y, r: b.r * 2.4, cor: b.it ? corDe(b.it) : 'rgb(190,110,255)', t: agora }); if (b.guardiao) Q.guard = null; return false; } return true; });
+    Q.haGelo = Q.bolas.some(function (b) { return b.gelo; });
+    $('#t-queda .q-fim').hidden = true; $('#t-queda').classList.remove('colapso'); Q.colapso = null;
+    texto('SEGUNDA CHANCE', Q.w / 2, Q.h * .35, 'verde', Q.base * 1.05, 'metade de cima do pote limpa', 2000);
+    window.Sons && Sons.tocar('evoluir'); Q.ultT = undefined;
+  }
+  function gravarPendente() {
+    if (Q && Q.pendente && !Q.gravado) { Q.gravado = true; Q.pendente = false; gravarPartida(Q.pts, Q.maxFaixa || 1, Q.missao.feito ? 1 : 0); desenharHistQ(); }
+  }
   function fisica(dt) {         // passo fixo — gravidade e atrito iguais em qualquer aparelho
-    var B = Q.bolas, lento = Q.congela > performance.now() ? .35 : 1, g = Q.h * 0.0009 * dt * lento, i, j, fr = Math.pow(.985, dt);
+    var agora = performance.now(), lento = Q.congela > agora ? .35 : 1;
+    if (Q.lua && Q.lua.ate > agora) lento *= .5;                                // fase lunar
+    var inv = Q.inverte && Q.inverte.ate > agora;                               // gravidade invertida
+    var B = Q.bolas, g = Q.h * 0.0009 * dt * lento * (inv ? -1.15 : 1), i, j, fr = Math.pow(.985, dt);
     B.forEach(function (b) { var vx = (b.x - b.px) * fr, vy = (b.y - b.py) * fr; b.px = b.x; b.py = b.y; b.x += vx * dt; b.y += vy * dt + g; });
+    if (Q.buraco && Q.buraco.ate > agora) {                                     // buraco negro: puxa e engole as pequenas
+      var H = Q.buraco, R0 = Q.w * .45;
+      Q.bolas = B = B.filter(function (b) {
+        var dx = H.x - b.x, dy = H.y - b.y, d = Math.hypot(dx, dy) || .01;
+        if (d < R0) { var f = (1 - d / R0) * Q.h * .0016 * dt; b.x += dx / d * f; b.y += dy / d * f; }
+        if (!b.guardiao && d < Q.base * .95 && H.comeu < 8) { H.comeu++; Q.pts += 15; Q.estouros.push({ x: b.x, y: b.y, r: b.r * 2, cor: 'rgb(170,90,255)', t: agora }); if (b.gelo) Q.haGelo = false; return false; }
+        return true;
+      });
+    }
+    if (Q.mare && Q.mare.ate > agora && agora - Q.mare.ult > 600) {             // maré: empurrões laterais alternados
+      Q.mare.ult = agora; Q.mare.lado *= -1; B.forEach(function (b) { b.px = b.x - Q.mare.lado * Q.w * .007; });
+    }
+    Q.idsNoPote = idsNoPote(); Q.idsPaleta = {}; (Q.paleta || []).forEach(function (x) { Q.idsPaleta[x.id] = 1; });
+    B.forEach(function (b) {                                       // v5: camaleão troca de cor enquanto cai
+      if (b.camaleao && agora - (b.troca || 0) > 650 && Q.paleta && Q.paleta.length) {
+        b.troca = agora; b.ci = ((b.ci || 0) + 1) % Q.paleta.length; b.it = Q.paleta[b.ci]; b.r = raioQ(b.it.nivel, Q.base);
+      }
+    });
     for (var k = 0; k < 5; k++) {
       for (i = 0; i < B.length; i++) {
         var a = B[i];
-        if (a.x < a.r) a.x = a.r; if (a.x > Q.w - a.r) a.x = Q.w - a.r; if (a.y > Q.h - a.r) a.y = Q.h - a.r;
+        if (a.x < a.r) a.x = a.r; if (a.x > Q.w - a.r) a.x = Q.w - a.r;
+        if (a.y > Q.h - a.r) { a.y = Q.h - a.r;
+          if (a.camaleao) { a.camaleao = false; texto('TRAVOU: ' + a.it.nome, a.x, a.y - a.r * 1.6, 'verde', Q.base * .45); }   // v5: chegou no fundo também trava/pinta
+          if (a.pincel) pintar(a); }
+        if (inv && a.y < a.r) a.y = a.r;
         for (j = i + 1; j < B.length; j++) {
           var b = B[j], dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy) || 0.01, m = a.r + b.r;
           if (dd < m) {
-            if (!a.guardiao && !b.guardiao && !a.gelo && !b.gelo && a.it.id === b.it.id && juntar(a, b)) return;   // uma junção por passo
+            var livres = !a.guardiao && !b.guardiao && !a.gelo && !b.gelo;
+            if (a.camaleao) { a.camaleao = false; texto('TRAVOU: ' + a.it.nome, a.x, a.y - a.r * 1.6, 'verde', Q.base * .45); }   // v5: camaleão trava na cor do 1º toque
+            if (b.camaleao) { b.camaleao = false; texto('TRAVOU: ' + b.it.nome, b.x, b.y - b.r * 1.6, 'verde', Q.base * .45); }
+            if (livres && (a.coringa || b.coringa) && !(a.coringa && b.coringa) && usarCoringa(a.coringa ? a : b, a.coringa ? b : a)) return;
+            if (livres && (a.pincel || b.pincel) && pintar(a.pincel ? a : b)) return;
+            if (livres && (a.bomba || b.bomba) && a.it.id === b.it.id) { explodirCor(a.bomba ? a : b, a.bomba ? b : a); return; }
+            if (livres && a.it.id === b.it.id && juntar(a, b)) return;   // uma junção por passo
+            if (livres && a.it.id !== b.it.id) { var mx = misturaNoPote(a, b); if (mx && juntar(a, b, mx)) return; }
             var s = (m - dd) / 2, nx = dx / dd, ny = dy / dd;
             a.x -= nx * s; a.y -= ny * s; b.x += nx * s; b.y += ny * s;
           }
@@ -607,6 +917,8 @@
   }
   function corTexto(c, nome, y, tam) {
     if (nome === 'ouro') { var gr = c.createLinearGradient(0, y - tam * .5, 0, y + tam * .5); gr.addColorStop(0, '#fff3a0'); gr.addColorStop(.5, '#ffc21a'); gr.addColorStop(1, '#ff7a00'); return gr; }
+    if (nome === 'vermelho') return '#ff6b7d';
+    if (nome === 'branco') return '#ffffff';
     return nome === 'verde' ? '#7dffa8' : nome === 'roxo' ? '#e2b8ff' : nome === 'gelo' ? '#bfeaff' : '#c9c3f3';
   }
   function passoInt(t) {
@@ -622,6 +934,13 @@
     var c = Q.ctx, d = Q.d, leveQ = Q.semSombra || Q.modoSeguro, congelado = Q.congela > t;
     c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, Q.w, Q.h);
     if (Q.missao.tipo === 'pares' && !Q.missao.feito && !Q.missao.perdeu && !Q.fim) verMissaoPares(t);
+    if (!Q.fim && t >= Q.proxEvento) { if (!Q.colapso) evento(EVENTOS[Math.floor(Math.random() * EVENTOS.length)], t); agendarEvento(t); }
+    if (Q.buraco && Q.buraco.ate > t) {          // buraco negro: disco escuro com anel girando
+      var sb = sprBuraco(Q.base * 1.6 * d), wb = sb.width / d;
+      c.save(); c.translate(Q.buraco.x, Q.buraco.y); c.rotate(t / 260); c.drawImage(sb, -wb / 2, -wb / 2, wb, wb); c.restore();
+    }
+    if (Q.inverte && Q.inverte.ate > t) { c.fillStyle = 'rgba(190,120,255,.08)'; c.fillRect(0, 0, Q.w, Q.h); }
+    if (Q.fase > 0) { c.fillStyle = 'rgba(255,215,120,.55)'; c.font = '800 ' + (Q.base * .38).toFixed(0) + 'px ' + FONTE_Q; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('FASE ' + (Q.fase + 1), 8, 6); }
     if (congelado) {             // Gelo do Tempo: véu azul e contagem
       c.fillStyle = 'rgba(90,180,255,.10)'; c.fillRect(0, 0, Q.w, Q.h);
       c.fillStyle = '#bfeaff'; c.font = '800 ' + (Q.base * .5).toFixed(0) + 'px ' + FONTE_Q; c.textAlign = 'center'; c.textBaseline = 'top';
@@ -648,14 +967,28 @@
         if (b.y - b.r < Q.linha && t - b.nasc > 1500 && Math.abs(b.y - b.py) < 0.4) acima = true;
         return;
       }
+      if (b.coringa) { desenharCoringa(c, b, t); if (b.y - b.r < Q.linha && t - b.nasc > 1500 && Math.abs(b.y - b.py) < 0.4) acima = true; return; }
       var s = E.sprite(b.it, b.r * d, !!Q.semSombra), sw = s.width / d; c.drawImage(s, b.x - sw / 2, b.y - sw / 2, sw, sw);
+      if (b.camaleao || b.pincel) {                 // v5: camaleão (anel verde girando) e pincel (anel branco com pinceladas)
+        c.save(); c.translate(b.x, b.y); c.rotate((b.camaleao ? -1 : 1) * t / 260); c.setLineDash(b.camaleao ? [b.r * .5, b.r * .2] : [b.r * .12, b.r * .18]);
+        c.lineWidth = Math.max(2, b.r * (b.camaleao ? .14 : .2)); c.strokeStyle = b.camaleao ? 'rgba(125,255,168,.9)' : 'rgba(255,255,255,.92)';
+        c.beginPath(); c.arc(0, 0, b.r * 1.1, 0, 6.2832); c.stroke(); c.restore(); c.setLineDash([]);
+      }
       if (b.gelo) {
         var ge = sprGelo(b.r * d), gw2 = ge.width / d; c.drawImage(ge, b.x - gw2 / 2, b.y - gw2 / 2, gw2, gw2);
         c.font = '800 ' + Math.max(9, b.r * .42).toFixed(0) + 'px ' + FONTE_Q; c.textAlign = 'center'; c.textBaseline = 'middle';
         c.lineWidth = 3; c.strokeStyle = 'rgba(0,40,90,.6)'; c.strokeText('GELO', b.x, b.y); c.fillStyle = '#fff'; c.fillText('GELO', b.x, b.y);
       } else numero(c, b.it.nivel, b.x, b.y, b.r);
+      if (b.bomba) {                             // bomba de cor: anel tracejado vermelho girando
+        c.save(); c.translate(b.x, b.y); c.rotate(t / 300); c.setLineDash([b.r * .35, b.r * .25]); c.lineWidth = Math.max(2, b.r * .14);
+        c.strokeStyle = 'rgba(255,80,90,' + (.65 + .35 * Math.abs(Math.sin(t / 160))) + ')'; c.beginPath(); c.arc(0, 0, b.r * 1.08, 0, 6.2832); c.stroke(); c.restore(); c.setLineDash([]);
+      }
       if (b.y - b.r < Q.linha && t - b.nasc > 1500 && Math.abs(b.y - b.py) < 0.4) acima = true;
     });
+    if (Q.dica && Q.dica.ate > t && Q.bolas.indexOf(Q.dica.b) >= 0) {   // dica: anel verde pulsando
+      var db = Q.dica.b; c.lineWidth = 3; c.strokeStyle = 'rgba(125,255,168,' + (.5 + .5 * Math.abs(Math.sin(t / 140))) + ')';
+      c.beginPath(); c.arc(db.x, db.y, db.r * (1.25 + .12 * Math.sin(t / 140)), 0, 6.2832); c.stroke();
+    }
     if (acima && !congelado && Q.missao.tipo === 'faixa' && !Q.missao.feito && !Q.missao.perdeu) { Q.missao.perdeu = true; atualizarMissao(); }
     c.globalCompositeOperation = 'lighter';
     Q.estouros = Q.estouros.filter(function (e) {        // estouro das junções
@@ -688,16 +1021,40 @@
       return true;
     });
     c.globalAlpha = 1;
-    if (congelado) Q.acima = 0;
-    else if (acima && !Q.fim) { Q.acima = Q.acima || t; if (t - Q.acima > 2000) fimQueda(); } else Q.acima = 0;
+    if (Q.colapso && !Q.fim) {                   // colapso: véu vermelho pulsando e contagem
+      var al = .10 + .08 * Math.abs(Math.sin(t / 220));
+      c.fillStyle = 'rgba(255,40,70,' + al.toFixed(3) + ')'; c.fillRect(0, 0, Q.w, Q.h);
+      c.font = '900 ' + (Q.base * 1.3).toFixed(0) + 'px ' + FONTE_Q; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.lineWidth = Math.max(5, Q.base * .16); c.strokeStyle = 'rgba(200,0,30,.95)'; var cs = String(Math.max(0, Math.ceil((Q.colapso.ate - t) / 1000)));
+      c.strokeText(cs, Q.w / 2, Q.h * .62); c.fillStyle = '#ffffff'; c.fillText(cs, Q.w / 2, Q.h * .62);
+    }
+    /* v4: perder agora passa pelo COLAPSO (10 s para limpar o topo, tudo ×2); eventos e o Gelo do Tempo desligam o perigo */
+    var semPerigo = congelado || (Q.inverte && Q.inverte.ate + 2000 > t) || (Q.buraco && Q.buraco.ate > t);
+    if (Q.fim) Q.acima = 0;
+    else if (Q.colapso) {
+      if (!acima) { Q.colapso.livre = Q.colapso.livre || t; if (t - Q.colapso.livre > 1200) sobreviveuColapso(t); }
+      else Q.colapso.livre = 0;
+      if (Q.colapso && t >= Q.colapso.ate) { if (acima && !semPerigo) fimQueda(); else sobreviveuColapso(t); }
+    }
+    else if (semPerigo) Q.acima = 0;
+    else if (acima) {
+      Q.acima = Q.acima || t;
+      if (t - Q.acima > 1200 && t - Q.ultColapso > 25000) iniciarColapso(t);
+      else if (t - Q.acima > 2000) fimQueda();
+    } else Q.acima = 0;
+    if (Q.fim) atualizarExtras();
     if (Q.congelaVisto !== congelado) { Q.congelaVisto = congelado; atualizarPoderes(); }
     requestAnimationFrame(passo);
   }
   function fimQueda() {
     Q.fim = true; window.Sons && Sons.tocar('erro');
+    Q.colapso = null; $('#t-queda').classList.remove('colapso');
     if (Q.missao.tipo === 'pares' && !Q.missao.feito && !Q.missao.perdeu) { Q.missao.perdeu = true; atualizarMissao(); }
     var rec = Q.pts > melhor();
-    gravarPartida(Q.pts, Q.bolas.reduce(function (m, b) { return Math.max(m, b.it ? b.it.nivel || 1 : 1); }, 1), Q.missao.feito ? 1 : 0); desenharHistQ();
+    Q.maxFaixa = Math.max(Q.maxFaixa || 1, Q.bolas.reduce(function (m, b) { return Math.max(m, b.it ? b.it.nivel || 1 : 1); }, 1));
+    var bc = $('#t-queda .q-chance');
+    if (!Q.usouChance) { Q.pendente = true; if (bc) bc.hidden = false; }      // v4: a partida só é gravada se recusar a 2ª chance
+    else { if (bc) bc.hidden = true; Q.pendente = true; gravarPendente(); }
     var f = $('#t-queda .q-fim'); f.hidden = false;
     $('b', f).textContent = Q.pts.toLocaleString('pt-BR') + ' pontos';
     $('small', f).textContent = (Q.missao.feito ? 'Missão cumprida! ' : '') + (rec ? 'Novo recorde!' : 'Recorde: ' + melhor().toLocaleString('pt-BR'));
@@ -712,6 +1069,8 @@
     if (!Q || !Q.pausa) return;
     var dp = performance.now() - (Q.pausaT || performance.now());
     if (Q.cometa.t0) Q.cometa.t0 += dp; if (Q.congela) Q.congela += dp; if (Q.acima) Q.acima += dp;
+    Q.proxEvento += dp; if (Q.dicaPronta) Q.dicaPronta += dp;
+    ['colapso', 'buraco', 'inverte', 'lua', 'mare'].forEach(function (k) { if (Q[k] && Q[k].ate) Q[k].ate += dp; });
     Q.pausa = false; Q.ultT = undefined;
   }
   function ligarQueda() {
@@ -724,9 +1083,13 @@
     t.querySelectorAll('.q-pod').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); usarPoder(b.getAttribute('data-pod')); }); });
     $('.q-engr', t).addEventListener('click', abrirMenuQ);
     $('.q-continuar', t).addEventListener('click', fecharMenuQ);
-    $('.q-de-novo', t).addEventListener('click', function () { fecharMenuQ(); iniciarQueda(); });
-    $('.q-jogar', t).addEventListener('click', iniciarQueda);
-    t.querySelectorAll('[data-voltar-extra]').forEach(function (b) { b.addEventListener('click', function () { var m = $('.q-menu', t); if (m) m.hidden = true; if (Q) { Q.pausa = false; Q.parar = true; } }); });
+    $('.q-de-novo', t).addEventListener('click', function () { fecharMenuQ(); gravarPendente(); iniciarQueda(); });
+    $('.q-jogar', t).addEventListener('click', function () { gravarPendente(); iniciarQueda(); });
+    var bd = $('.q-dica', t); if (bd) bd.addEventListener('click', function (e) { e.stopPropagation(); dicaQ(); });
+    var bg = $('.q-guardar', t); if (bg) bg.addEventListener('click', function (e) { e.stopPropagation(); guardarQ(); });
+    var bch = $('.q-chance', t); if (bch) bch.addEventListener('click', function (e) { e.stopPropagation(); segundaChance(); });
+    setInterval(function () { if (Q && !Q.fim && t.classList.contains('ativa') && (Q.dicaPronta || 0) > performance.now() - 1500) atualizarExtras(); }, 1000);
+    t.querySelectorAll('[data-voltar-extra]').forEach(function (b) { b.addEventListener('click', function () { var m = $('.q-menu', t); if (m) m.hidden = true; gravarPendente(); if (Q) { Q.pausa = false; Q.parar = true; } }); });
     addEventListener('resize', function () { if (Q && t.classList.contains('ativa')) { medirQ(); prepararCeu(); desenharProx(); } });
   }
 
@@ -748,6 +1111,7 @@
     },
     abrirArvore: abrirArvore,
     queda: function () { return Q; },
+    __evento: function (k) { if (Q) evento(k, performance.now()); },   // para testes automáticos
     /* 21/12: voltar do celular dentro do Modo Queda — jogando, abre a pausa (true = tratado);
        com a pausa ou o fim de jogo na tela, devolve false e o jogo sai do modo */
     voltarQueda: function () {

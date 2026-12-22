@@ -62,3 +62,42 @@ O nível sobe com o XP.
 - **Lento:** Configurações › Mais opções › Modo leve: Ligado.
 - **Travando mesmo com a tela de carregamento (20/12):** o jogo agora se cuida sozinho — mede os quadros por segundo e rebaixa a qualidade das animações (menos brilho, esferas paradas) quando o aparelho não aguenta, e devolve a qualidade quando recupera o fôlego. Para forçar, use o Modo leve: Ligado.
 - **Sem som:** toque uma vez na tela (o navegador só libera o som depois de um toque) e confira Áudio nas configurações.
+
+## Tela inicial leve (21/12/2026)
+A tela inicial continua sendo a página feita no CIS (`telas/inicio/index.html`), mas **pré-renderizada**: rodar a página ao vivo
+(131 animações CSS, 13 canvas/WebGL, 170 filtros) travava o celular — até parada ela custava como a página inteira, a cada volta ao início.
+- Com animação: vídeo em loop de 12 s gravado da própria página (`telas/inicio/inicio_loop.mp4`, 1920×1080, 2,4 MB, costura suave).
+- Sem animação (Configurações › animações suaves) ou tema claro: a imagem da página (`quadro_escuro.webp` / `quadro_claro.webp`).
+- Os botões Iniciar Jornada, Como Jogar e Explorar Catálogo ficam por cima, nas mesmas posições. O vídeo pausa fora do início.
+- Medido (Chrome simulando celular, CPU 4× mais lenta): abrir o jogo 16,0 s → 3,3 s; tela inicial 23 fps → 60 fps.
+- Mudou a tela no CIS? Regrave: `python ferramentas/gravar_inicio.py . quadros 1920 1080 13.5`, monte o loop (12 s + 1,5 s de
+  mistura no começo) e codifique com `ffmpeg -framerate 30 -i l%04d.jpg -c:v libx264 -crf 30 -pix_fmt yuv420p -movflags +faststart inicio_loop.mp4`.
+
+## Modo Queda v4 — dinâmica contra o pote travado (22/12/2026)
+Problema relatado pelo doug: cada cor descoberta na mesa passava a cair no Modo Queda; com muitas cores, o pote enche de esferas diferentes e não dá mais para juntar.
+
+| Recurso | Como funciona |
+|---|---|
+| Paleta da partida | Começa com 3 cores (as primárias, se você as tem) e ganha uma cor nova em 1.500, 4.000, 8.000, 14.000 e 22.000 pontos (até 8). |
+| Queda inteligente | O sorteio favorece cores que estão no topo da pilha; depois de 4 quedas sem junção, a próxima é igual a uma esfera do topo. |
+| Mistura no pote | Duas cores diferentes que são receita 1:1 do catálogo se juntam na cor da receita — só se essa cor estiver na paleta ou já no pote. |
+| Colapso | Passou da linha: 10 s de alerta, tudo vale ×2. Limpou o topo: +1.000, um resgate (buraco negro, gravidade invertida ou pote maior) e uma carga de poder. No máximo um colapso a cada 25 s. |
+| Eventos cósmicos | A cada 38–55 s, sorteado: buraco negro (engole até 8 esferas pequenas), gravidade invertida, fase lunar (gravidade baixa 15 s), maré cósmica, chuva de meteoros (3 iguais). |
+| Fases | Em 5.000, 12.000, 22.000, 36.000 e 55.000 pontos o pote cresce (esferas 12% menores) e o céu muda de cor. |
+| 💡 Dica | Mostra onde soltar para fazer par ou mistura; recarrega em 15 s. |
+| ⇄ Guardar | Guarda a esfera da vez para usar depois (uma troca por queda). |
+| Combos dão poder | Combo ×5, ×8 e ×12 ganham uma carga de Ímã, Gelo do Tempo ou Supernova. |
+| Bomba de cor | Rara (depois de 3.000 pts): ao tocar uma esfera da mesma cor, estoura todas daquela cor. |
+| Segunda chance | No 1º fim de jogo, uma vez por partida: limpa a metade de cima do pote. A partida só é gravada no fim de verdade. |
+
+Fora, por decisão anterior do doug: coringa / esfera arco-íris e juntar cores apenas parecidas.
+
+### Modo Queda v5 — esferas especiais (22/12/2026)
+
+| Especial | Quando aparece | O que faz |
+|---|---|---|
+| ★ Coringa (arco-íris) | 6 quedas sem junção (50%), combo ×8, prêmio do colapso, ou 3% a partir de 800 pts | Vira cópia exata da primeira esfera que tocar e já evolui com ela (regra normal do Evoluir). Só no Modo Queda; a mesa principal continua sem coringa. |
+| Camaleão (anel verde) | 4% a partir de 800 pts | Troca de cor (entre as cores da paleta) a cada 0,65 s enquanto cai; trava na cor que tiver no 1º toque. |
+| Pincel (anel branco) | 3% a partir de 2.000 pts | No 1º toque pinta até 4 vizinhas do mesmo nível com a cor dele; as iguais se juntam sozinhas. |
+
+Só uma especial por vez no pote. Site e APK usam o mesmo código (`js/telas_extra.js`): o site só mostra a versão nova depois do push (GitHub Pages).

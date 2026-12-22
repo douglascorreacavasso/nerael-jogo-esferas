@@ -7,7 +7,8 @@ RAIZ="$(cd "$(dirname "$0")/.." && pwd)"; NUM="${1:-1}"; DEST="$RAIZ/_apk"
 rm -rf "$DEST"; mkdir -p "$DEST/www"
 ( cd "$RAIZ" && tar -cf - --exclude='./.git*' --exclude='./_apk' --exclude='./android-app' --exclude='./_backup_antes_02dez' --exclude='./testes' \
     --exclude='./ferramentas' --exclude='./docs' --exclude='./scripts' --exclude='./desktop' --exclude='./vscode' --exclude='./xodo-rebuild' \
-    --exclude='*.apk' --exclude='*.bat' --exclude='./teste_celular*.html' --exclude='./README.md' . ) | tar -xf - -C "$DEST/www"
+    --exclude='*.apk' --exclude='*.bat' --exclude='./teste_celular*.html' --exclude='./README.md' \
+    --exclude='./telas/inicio/index.html' --exclude='./telas/inicio/assets' --exclude='./ferramentas' . ) | tar -xf - -C "$DEST/www"
 cd "$DEST"
 cat > package.json <<'JSON'
 { "name": "jogo-das-esferas-apk", "private": true, "version": "1.0.0" }
