@@ -831,10 +831,16 @@
     $('#g-esq').addEventListener('click', function () { tab && tab.girar(-0.35); });
     $('#g-dir').addEventListener('click', function () { tab && tab.girar(0.35); });
     $('#bt-dica').addEventListener('click', function () {
-      var par = AP.dica(lista().slice().sort(function () { return Math.random() - 0.5; }));
+      var modoDica = new URLSearchParams(location.search).get('dicas');
+      var piloto = modoDica === 'r06' || modoDica === 'r06-contexto';
+      var dica = piloto ? AP.dicasR06(lista(), {politica:modoDica==='r06'?'energia':'contextual',podeEvoluir:estado.desbloqueado,validar:function (par,acao) {
+        var r = acao==='fundir' ? motor.fundir(par) : motor.evoluir(par);
+        return !!(r && r.item && !item(r.item.id) && !estado.receitas[r.assinatura]);
+      }}) : null;
+      var par = dica ? dica.par : AP.dica(lista().slice().sort(function () { return Math.random() - 0.5; }));
       var df = $('#dica-flut');
-      if (!par) { df.textContent = 'Você já tentou todos os pares que eu conheço. Experimente filas de 3 ou mais.'; }
-      else { df.textContent = 'Dica (aprendida com as suas jogadas): experimente ' + par[0].nome + ' com ' + par[1].nome + (par[0].nivel === 1 && par[1].nivel === 1 ? ' no Fundir.' : ' no Evoluir.'); tab.focar(par[0].id); selTab = par[0].id; renderDetalhes(); }
+      if (!par) { df.textContent = piloto ? 'Nenhuma descoberta nova verificada nesta busca. Tente outras esferas ou uma fila maior.' : 'Você já tentou todos os pares que eu conheço. Experimente filas de 3 ou mais.'; }
+      else { df.textContent = (piloto?'Dica experimental verificada: experimente ':'Dica (aprendida com as suas jogadas): experimente ') + par[0].nome + ' com ' + par[1].nome + (par[0].nivel === 1 && par[1].nivel === 1 ? ' no Fundir.' : ' no Evoluir.'); tab.focar(par[0].id); selTab = par[0].id; renderDetalhes(); }
       df.hidden = false; clearTimeout(df._t); df._t = setTimeout(function () { df.hidden = true; if (window.Placas) Placas.atualizar(); }, 6000);
       if (window.Placas) Placas.atualizar();
       S.tocar('tocar', 7);

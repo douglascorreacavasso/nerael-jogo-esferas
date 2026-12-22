@@ -1,0 +1,5 @@
+Passou: node --check js/aprendizado.js
+Passou: node --check js/jogo.js
+Passou: node testes/dicas_r06.cjs
+Álgebra/entrada de jogo e catálogo oficiais; 400 episódios + 50 perfis de reserva.
+Teste Chromium: não homologado; motor carregou, mas portal não terminou no tempo do ensaio.

@@ -46,6 +46,7 @@
     var n = g.nos[it.id];
     if (!n) n = g.nos[it.id] = { id: it.id, texto: String(it.nome || it.id).slice(0, 200), nivel: it.nivel, usos: 0, energia: 0 };
     n.usos++;
+    if (typeof it.hex === 'string' && /^#[0-9a-f]{6}$/i.test(it.hex)) n.corDica = it.hex;
     return n;
   }
   function par(a, b) {
@@ -88,12 +89,87 @@
     return melhor;
   }
 
+  var dicasRecentes = [], MAX_PROVAS_DICA = 12;
+  function canalCor(it) {
+    var h = it.hex || it.corDica;
+    if (typeof h !== 'string' || !/^#[0-9a-f]{6}$/i.test(h)) return -1;
+    var x = [1,3,5].map(function(i) { return parseInt(h.slice(i,i+2),16); });
+    if (Math.max.apply(null,x)-Math.min.apply(null,x)<24) return 3;
+    return x.indexOf(Math.max.apply(null,x));
+  }
+  function grupo(a,b,acao) {
+    var x=canalCor(a), y=canalCor(b);
+    return acao + ':' + (a.nivel===b.nivel?'igual':'misto') + ':' +
+      (x<0||y<0?'sem_cor':x===y?'mesma_cor':x===3||y===3?'neutro':'cores_distintas');
+  }
+  function memoriaGrupos() {
+    var m=Object.create(null);
+    // Somente episódios de pares; nenhuma ação/resultado futuro participa do ranking.
+    g.episodios.slice(-500).forEach(function(e) {
+      if (!e||!Array.isArray(e.entrada)||e.entrada.length!==2||!['fundir','evoluir'].includes(e.acao)) return;
+      var a=g.nos[e.entrada[0]], b=g.nos[e.entrada[1]];
+      if (!a||!b||!Number.isFinite(e.nota)) return;
+      var k=grupo(a,b,e.acao), v=m[k]||(m[k]={n:0,s:0});
+      v.n++; if (e.nota>=.95&&e.saida) v.s++;
+    });
+    return m;
+  }
+  function dicasR06(itens,opt) {
+    opt=opt||{};
+    if (typeof opt.validar!=='function'||!Array.isArray(itens)||itens.length<2) return {par:null,motivo:'sem_entrada',provas:0};
+    var fonte=limpo({}), amostra=[];
+    itens.forEach(function(it) {
+      if(it&&typeof it.id==='string'&&!fonte[it.id]&&Number.isInteger(it.nivel)&&it.nivel>=1&&it.nivel<30) {
+        fonte[it.id]=true; amostra.push(it);
+      }
+    });
+    // Limite de trabalho. Rotaciona com novos atos sem expor estado ou persistir dicas.
+    var inicio=amostra.length>80 && amostra.length ? g.episodios.length%amostra.length : 0;
+    amostra=amostra.slice(inicio).concat(amostra.slice(0,inicio)).slice(0,80);
+    var m=memoriaGrupos(), possiveis=[], total=0, aprendidos=0;
+    var rng=typeof opt.rng==='function'?opt.rng:Math.random;
+    for(var i=0;i<amostra.length;i++) for(var j=i+1;j<amostra.length;j++) {
+      var a=amostra[i], b=amostra[j];
+      var acao=a.nivel===1&&b.nivel===1?'fundir':'evoluir';
+      if ((acao==='evoluir'&&!opt.podeEvoluir)||tentou(a,b)) continue;
+      var id=a.id<b.id?a.id+'|'+b.id:b.id+'|'+a.id;
+      if (dicasRecentes.indexOf(id)>=0) continue;
+      var k=grupo(a,b,acao), exp=m[k]||{n:0,s:0};
+      var ea=(g.nos[a.id]||{energia:.5}).energia, eb=(g.nos[b.id]||{energia:.5}).energia;
+      ea=Number.isFinite(ea)?ea:.5;eb=Number.isFinite(eb)?eb:.5;
+      var energia=ea+eb+(a.nivel===b.nivel ? .2 : 0)+rng()*.6;
+      var media=(exp.s+2)/(exp.n+4);
+      var v=opt.politica==='energia'||exp.n<6?energia:energia*.40+media*1.25+Math.min(.16,1/Math.sqrt(exp.n+1))+.06*rng();
+      total++; if(exp.n>=6) aprendidos++;
+      possiveis.push({par:[a,b],acao:acao,id:id,k:k,score:v});
+    }
+    possiveis.sort(function(a,b){return b.score-a.score || (a.id<b.id?-1:1);});
+    var usados=0, familias=Object.create(null);
+    // Preserva cobertura: até metade da cota em um único tipo se há outras famílias.
+    var distr=opt.politica!=='energia'&&new Set(possiveis.map(function(c){return c.k;})).size>1;
+    // Ordenação estável dos grupos preferenciais sem perder opções em inventário pequeno.
+    if(distr){
+      familias=Object.create(null);
+      var pri=[],post=[];
+      possiveis.forEach(function(x){var n=familias[x.k]||0; if(n<MAX_PROVAS_DICA/2){pri.push(x);familias[x.k]=n+1;}else post.push(x);});
+      possiveis=pri.concat(post);
+    }
+    for(i=0;i<possiveis.length&&usados<MAX_PROVAS_DICA;i++){
+      var c=possiveis[i];usados++;
+      // Verificação somente no motor nativo e sem registrar simulação como jogada.
+      if(opt.validar(c.par,c.acao)!==true) continue;
+      if(opt.registrarDica!==false){dicasRecentes.push(c.id);if(dicasRecentes.length>8)dicasRecentes.shift();}
+      return {par:c.par,acao:c.acao,grupo:c.k,provas:usados,candidatos:total,candidatosComMemoria:aprendidos};
+    }
+    return {par:null,motivo:total?'nenhuma_descoberta_verificada_na_cota':'sem_par_novo',provas:usados,candidatos:total,candidatosComMemoria:aprendidos};
+  }
+
   function exportar() {
     return JSON.stringify({ modelo: g.modelo, aviso: 'Aprendizado só do jogo. Não vai para o cérebro do Nerael.', exportado: agora(), nos: g.nos, pares: g.arestas, variaveis: g.variaveis, episodios: g.episodios }, null, 1);
   }
   function resumo() { return { itens: Object.keys(g.nos).length, pares: Object.keys(g.arestas).length, jogadas: g.episodios.length }; }
-  function zerar() { g.nos = Object.create(null); g.arestas = Object.create(null); g.variaveis = Object.create(null); g.episodios = []; try { localStorage.removeItem(CHAVE); } catch (e) {} }
+  function zerar() { dicasRecentes.length=0; g.nos = Object.create(null); g.arestas = Object.create(null); g.variaveis = Object.create(null); g.episodios = []; try { localStorage.removeItem(CHAVE); } catch (e) {} }
 
   carregar();
-  raiz.Aprendizado = { episodio: episodio, dica: dica, tentou: tentou, exportar: exportar, resumo: resumo, zerar: zerar, _g: g };
+  raiz.Aprendizado = { episodio: episodio, dica: dica, dicasR06: dicasR06, tentou: tentou, exportar: exportar, resumo: resumo, zerar: zerar, _g: g };
 })(typeof self !== 'undefined' ? self : this);

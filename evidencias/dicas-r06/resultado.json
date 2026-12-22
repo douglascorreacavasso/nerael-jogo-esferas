@@ -1,0 +1,1331 @@
+{
+  "trainFamilies": [
+    "ARDB",
+    "ARDP",
+    "AZMB",
+    "AZMP",
+    "VEAB",
+    "VEAP",
+    "CZB",
+    "OLVB",
+    "OLVP",
+    "VLRB",
+    "VLRP"
+  ],
+  "holdoutFamilies": [
+    "RVMB",
+    "RVMP",
+    "AZRP",
+    "AZRB",
+    "LAMP",
+    "LAMB",
+    "VVMP",
+    "VVMB",
+    "CZP",
+    "RXRP",
+    "RXRB",
+    "MRRP",
+    "MRRB"
+  ],
+  "trainEpisodeCount": 400,
+  "trainSeeds": [
+    31001
+  ],
+  "holdoutSeeds": [
+    42000,
+    42001,
+    42002,
+    42003,
+    42004,
+    42005,
+    42006,
+    42007,
+    42008,
+    42009,
+    42010,
+    42011,
+    42012,
+    42013,
+    42014,
+    42015,
+    42016,
+    42017,
+    42018,
+    42019,
+    42020,
+    42021,
+    42022,
+    42023,
+    42024,
+    42025,
+    42026,
+    42027,
+    42028,
+    42029,
+    42030,
+    42031,
+    42032,
+    42033,
+    42034,
+    42035,
+    42036,
+    42037,
+    42038,
+    42039,
+    42040,
+    42041,
+    42042,
+    42043,
+    42044,
+    42045,
+    42046,
+    42047,
+    42048,
+    42049
+  ],
+  "holdoutScope": "synthetic inventories from authentic catalog; two level-one inputs only",
+  "safeguards": [
+    "no repeated pair",
+    "recent hint not repeated",
+    "native valid new result",
+    "locked evolve",
+    "level 30",
+    "abstain after 12 probes",
+    "frozen training"
+  ],
+  "scores": {
+    "legacy": {
+      "attempts": 50,
+      "suggestions": 50,
+      "verified_novel": 10,
+      "probes": 0,
+      "buckets": {},
+      "candidatesWithHistory": 0
+    },
+    "energia": {
+      "attempts": 50,
+      "suggestions": 43,
+      "verified_novel": 43,
+      "probes": 301,
+      "buckets": {
+        "fundir:igual:mesma_cor": 29,
+        "fundir:igual:neutro": 13,
+        "fundir:igual:cores_distintas": 1
+      },
+      "candidatesWithHistory": 13800
+    },
+    "contextual": {
+      "attempts": 50,
+      "suggestions": 41,
+      "verified_novel": 41,
+      "probes": 270,
+      "buckets": {
+        "fundir:igual:neutro": 6,
+        "fundir:igual:mesma_cor": 35
+      },
+      "candidatesWithHistory": 13800
+    }
+  },
+  "rows": [
+    {
+      "method": "legacy",
+      "seed": 42000,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42000,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 2,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42000,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 10,
+      "group": "fundir:igual:neutro"
+    },
+    {
+      "method": "legacy",
+      "seed": 42001,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42001,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 5,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42001,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 3,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42002,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42002,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 1,
+      "group": "fundir:igual:neutro"
+    },
+    {
+      "method": "contextual",
+      "seed": 42002,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 2,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42003,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42003,
+      "hadSuggestion": false,
+      "novel": false,
+      "probes": 12,
+      "group": null
+    },
+    {
+      "method": "contextual",
+      "seed": 42003,
+      "hadSuggestion": false,
+      "novel": false,
+      "probes": 12,
+      "group": null
+    },
+    {
+      "method": "legacy",
+      "seed": 42004,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42004,
+      "hadSuggestion": false,
+      "novel": false,
+      "probes": 12,
+      "group": null
+    },
+    {
+      "method": "contextual",
+      "seed": 42004,
+      "hadSuggestion": false,
+      "novel": false,
+      "probes": 12,
+      "group": null
+    },
+    {
+      "method": "legacy",
+      "seed": 42005,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42005,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 2,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42005,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 3,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42006,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42006,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 7,
+      "group": "fundir:igual:neutro"
+    },
+    {
+      "method": "contextual",
+      "seed": 42006,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 5,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42007,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42007,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 9,
+      "group": "fundir:igual:neutro"
+    },
+    {
+      "method": "contextual",
+      "seed": 42007,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 1,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42008,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42008,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 1,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42008,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 10,
+      "group": "fundir:igual:neutro"
+    },
+    {
+      "method": "legacy",
+      "seed": 42009,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42009,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 4,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42009,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 1,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42010,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42010,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 12,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42010,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 5,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42011,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42011,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 5,
+      "group": "fundir:igual:neutro"
+    },
+    {
+      "method": "contextual",
+      "seed": 42011,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 4,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42012,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42012,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 1,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42012,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 2,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42013,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42013,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 5,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42013,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 1,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42014,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42014,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 9,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42014,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 5,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42015,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42015,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 5,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42015,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 5,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42016,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42016,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 3,
+      "group": "fundir:igual:neutro"
+    },
+    {
+      "method": "contextual",
+      "seed": 42016,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 10,
+      "group": "fundir:igual:neutro"
+    },
+    {
+      "method": "legacy",
+      "seed": 42017,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42017,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 1,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42017,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 1,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42018,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42018,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 7,
+      "group": "fundir:igual:neutro"
+    },
+    {
+      "method": "contextual",
+      "seed": 42018,
+      "hadSuggestion": false,
+      "novel": false,
+      "probes": 12,
+      "group": null
+    },
+    {
+      "method": "legacy",
+      "seed": 42019,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42019,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 8,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42019,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 4,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42020,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42020,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 9,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42020,
+      "hadSuggestion": false,
+      "novel": false,
+      "probes": 12,
+      "group": null
+    },
+    {
+      "method": "legacy",
+      "seed": 42021,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42021,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 2,
+      "group": "fundir:igual:neutro"
+    },
+    {
+      "method": "contextual",
+      "seed": 42021,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 3,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42022,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42022,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 6,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42022,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 1,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42023,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42023,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 3,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42023,
+      "hadSuggestion": false,
+      "novel": false,
+      "probes": 12,
+      "group": null
+    },
+    {
+      "method": "legacy",
+      "seed": 42024,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42024,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 2,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42024,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 1,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42025,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42025,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 4,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42025,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 2,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42026,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42026,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 6,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42026,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 2,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42027,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42027,
+      "hadSuggestion": false,
+      "novel": false,
+      "probes": 12,
+      "group": null
+    },
+    {
+      "method": "contextual",
+      "seed": 42027,
+      "hadSuggestion": false,
+      "novel": false,
+      "probes": 12,
+      "group": null
+    },
+    {
+      "method": "legacy",
+      "seed": 42028,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42028,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 1,
+      "group": "fundir:igual:neutro"
+    },
+    {
+      "method": "contextual",
+      "seed": 42028,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 1,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42029,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42029,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 4,
+      "group": "fundir:igual:neutro"
+    },
+    {
+      "method": "contextual",
+      "seed": 42029,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 10,
+      "group": "fundir:igual:neutro"
+    },
+    {
+      "method": "legacy",
+      "seed": 42030,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42030,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 12,
+      "group": "fundir:igual:neutro"
+    },
+    {
+      "method": "contextual",
+      "seed": 42030,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 1,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42031,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42031,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 8,
+      "group": "fundir:igual:neutro"
+    },
+    {
+      "method": "contextual",
+      "seed": 42031,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 2,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42032,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42032,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 1,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42032,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 5,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42033,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42033,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 1,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42033,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 10,
+      "group": "fundir:igual:neutro"
+    },
+    {
+      "method": "legacy",
+      "seed": 42034,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42034,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 7,
+      "group": "fundir:igual:neutro"
+    },
+    {
+      "method": "contextual",
+      "seed": 42034,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 6,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42035,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42035,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 1,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42035,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 2,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42036,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42036,
+      "hadSuggestion": false,
+      "novel": false,
+      "probes": 12,
+      "group": null
+    },
+    {
+      "method": "contextual",
+      "seed": 42036,
+      "hadSuggestion": false,
+      "novel": false,
+      "probes": 12,
+      "group": null
+    },
+    {
+      "method": "legacy",
+      "seed": 42037,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42037,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 1,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42037,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 2,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42038,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42038,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 10,
+      "group": "fundir:igual:cores_distintas"
+    },
+    {
+      "method": "contextual",
+      "seed": 42038,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 5,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42039,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42039,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 11,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42039,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 12,
+      "group": "fundir:igual:neutro"
+    },
+    {
+      "method": "legacy",
+      "seed": 42040,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42040,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 9,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42040,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 4,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42041,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42041,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 1,
+      "group": "fundir:igual:neutro"
+    },
+    {
+      "method": "contextual",
+      "seed": 42041,
+      "hadSuggestion": false,
+      "novel": false,
+      "probes": 12,
+      "group": null
+    },
+    {
+      "method": "legacy",
+      "seed": 42042,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42042,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 3,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42042,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 4,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42043,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42043,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 3,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42043,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 4,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42044,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42044,
+      "hadSuggestion": false,
+      "novel": false,
+      "probes": 12,
+      "group": null
+    },
+    {
+      "method": "contextual",
+      "seed": 42044,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 4,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42045,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42045,
+      "hadSuggestion": false,
+      "novel": false,
+      "probes": 12,
+      "group": null
+    },
+    {
+      "method": "contextual",
+      "seed": 42045,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 1,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42046,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42046,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 3,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42046,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 4,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42047,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42047,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 10,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42047,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 2,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42048,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42048,
+      "hadSuggestion": false,
+      "novel": false,
+      "probes": 12,
+      "group": null
+    },
+    {
+      "method": "contextual",
+      "seed": 42048,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 2,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "legacy",
+      "seed": 42049,
+      "hadSuggestion": true,
+      "novel": false,
+      "probes": 0,
+      "group": null
+    },
+    {
+      "method": "energia",
+      "seed": 42049,
+      "hadSuggestion": true,
+      "novel": true,
+      "probes": 12,
+      "group": "fundir:igual:mesma_cor"
+    },
+    {
+      "method": "contextual",
+      "seed": 42049,
+      "hadSuggestion": false,
+      "novel": false,
+      "probes": 12,
+      "group": null
+    }
+  ]
+}
